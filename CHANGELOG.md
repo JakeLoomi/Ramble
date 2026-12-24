@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
+## 1.3.0 - 2026-12-24
+
+- Dictations no longer stop at 10 minutes. The bar counts down, saves at your next pause and keeps listening, for up to an hour. All your text goes in when you finish.
+- The Ramble name is now set in Geom.
+- The dots on the switches match the dark grey.
+
 ## 1.2.2 - 2026-12-24
 
 - The logo inside the app is back on black, so it stands out.

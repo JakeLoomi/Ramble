@@ -33,7 +33,7 @@ using WinForms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ramble")]
 [assembly: AssemblyProduct("Ramble")]
-[assembly: AssemblyVersion("1.2.2.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 static class Program
 {
@@ -522,7 +522,14 @@ static class Settings
     }
 
     static readonly string[] Files =
-        { "key.dat", "shortcut.txt", "microphone-allowed", "usage.csv", "totals.txt", "history.dat", "words.txt", "failed.wav" };
+        { "key.dat", "shortcut.txt", "microphone-allowed", "usage.csv", "totals.txt", "history.dat", "words.txt" };
+
+    // Recordings that could not be transcribed, oldest first. A long dictation can leave several.
+    public static string[] Failed { get { return FailedIn(Dir); } }
+    static string[] FailedIn(string dir)
+    {
+        return Directory.Exists(dir) ? Directory.GetFiles(dir, "failed*.wav").OrderBy(f => f, StringComparer.Ordinal).ToArray() : new string[0];
+    }
 
     // Moves everything into a Ramble folder inside the one picked. Nothing is deleted until all of it has been copied.
     public static void MoveTo(string picked)
@@ -530,8 +537,8 @@ static class Settings
         string from = Dir;
         string to = Path.GetFileName(picked.TrimEnd('\\')) == "Ramble" ? picked.TrimEnd('\\') : Path.Combine(picked, "Ramble");
         if (string.Equals(from, to, StringComparison.OrdinalIgnoreCase)) return;
-        if (Files.Any(f => File.Exists(Path.Combine(to, f)))) throw new IOException("That folder already has Ramble files in it");
-        var files = Files.Where(f => File.Exists(Path.Combine(from, f))).ToList();
+        if (Files.Any(f => File.Exists(Path.Combine(to, f))) || FailedIn(to).Length > 0) throw new IOException("That folder already has Ramble files in it");
+        var files = Files.Where(f => File.Exists(Path.Combine(from, f))).Concat(FailedIn(from).Select(Path.GetFileName)).ToList();
         try
         {
             Directory.CreateDirectory(to);
@@ -728,9 +735,10 @@ static class Mic
         mic = IntPtr.Zero;
     }
 
+    // Writes what has been said so far and starts afresh. Still listening if the microphone is open, so nothing is missed.
     public static void Save(string path)
     {
-        Discard();
+        if (mic != IntPtr.Zero) Drain(true);
         using (var w = new BinaryWriter(File.Create(path)))
         {
             int n = (int)audio.Length;
@@ -740,6 +748,7 @@ static class Mic
             w.Write(Encoding.ASCII.GetBytes("data")); w.Write(n);
             w.Write(audio.GetBuffer(), 0, n);
         }
+        audio = new MemoryStream();
     }
 
     // Whisper invents words when given silence, and it would waste a free request.
@@ -967,6 +976,9 @@ class Pill : Window
     const int Count = 10;
 
     readonly System.Windows.Shapes.Rectangle[] bars = new System.Windows.Shapes.Rectangle[Count];
+    readonly StackPanel wave = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+    readonly TextBlock notice = new TextBlock { FontSize = 13, Foreground = Yellow, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+    static readonly Brush Yellow = new SolidColorBrush(Color.FromRgb(0xFF, 0xD0, 0x2B));
     readonly DockPanel listening = new DockPanel { Margin = new Thickness(5, 0, 5, 0) };
     readonly TextBlock text = new TextBlock
     {
@@ -988,7 +1000,6 @@ class Pill : Window
         SizeToContent = SizeToContent.WidthAndHeight;
         FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
 
-        var wave = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(11, 0, 11, 0) };
         for (int i = 0; i < Count; i++)
             wave.Children.Add(bars[i] = new System.Windows.Shapes.Rectangle
             {
@@ -996,12 +1007,15 @@ class Pill : Window
                 Margin = new Thickness(1, 0, 1, 0), VerticalAlignment = VerticalAlignment.Center,
             });
         var no = RoundButton("Cancel", "M 0,0 L 8,8 M 8,0 L 0,8", Brushes.White, Shade(0x43), cancel);
-        var yes = RoundButton("Finish", "M 0,4.5 L 3.5,8 L 10,0.5", Brushes.Black, new SolidColorBrush(Color.FromRgb(0xFF, 0xD0, 0x2B)), finish);
+        var yes = RoundButton("Finish", "M 0,4.5 L 3.5,8 L 10,0.5", Brushes.Black, Yellow, finish);
         DockPanel.SetDock(no, Dock.Left);
         DockPanel.SetDock(yes, Dock.Right);
         listening.Children.Add(no);
         listening.Children.Add(yes);
-        listening.Children.Add(wave);
+        var middle = new Grid { Margin = new Thickness(11, 0, 11, 0) };
+        middle.Children.Add(wave);
+        middle.Children.Add(notice);
+        listening.Children.Add(middle);
 
         var fill = new Border { Background = Shade(0x43), RenderTransform = progress };
         var layers = new Grid { Height = 36 };
@@ -1081,7 +1095,15 @@ class Pill : Window
     {
         loudness = 0;
         foreach (var b in bars) b.Height = b.Width;
+        Notice("");
         Display(null, null);
+    }
+
+    // A few letters in place of the bars, or the bars again when empty.
+    public void Notice(string message)
+    {
+        notice.Text = message;
+        wave.Visibility = message == "" ? Visibility.Visible : Visibility.Hidden;
     }
 
     public void ShowText(string message) { Display(message, Brushes.White); }
@@ -1114,14 +1136,17 @@ class Pill : Window
 
 class App
 {
-    const int MaxSeconds = 600; // Groq's free tier takes 25 MB per upload, about 13 minutes
+    // Groq's free tier takes 25 MB per upload, about 13 minutes. So a long dictation is sent in parts: near the end
+    // of each one the pill counts down, and Ramble cuts at the next pause and carries on listening.
+    const int PartSeconds = 600, Countdown = 30, MaxParts = 6; // six parts is Groq's free hour
+    class Part { public string Path; public Task<string> Text; }
+    readonly List<Part> parts = new List<Part>();
+    int quiet; // ticks since anything was said
 
     readonly Hotkeys keys = new Hotkeys(Keyboard.Down);
     readonly Pill pill;
     readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
     readonly WinForms.NotifyIcon tray = new WinForms.NotifyIcon();
-    readonly string wavPath = Path.Combine(Path.GetTempPath(), "ramble.wav");
-    static string failedPath { get { return Settings.At("failed.wav"); } }
     readonly Stopwatch clock = new Stopwatch();
 
     readonly Window window;
@@ -1160,6 +1185,7 @@ class App
         historyList = Find<ItemsControl>("HistoryList");
         wordList = Find<ItemsControl>("WordList");
 
+        foreach (string f in Directory.GetFiles(Path.GetTempPath(), "ramble-part-*.wav")) File.Delete(f); // left by a crash
         Settings.LoadShortcuts(keys);
         pill = new Pill(CancelFromPill, FinishFromPill);
         SetUpWindow();
@@ -1604,7 +1630,7 @@ class App
         menu.Opening += (s, e) =>
         {
             copy.Enabled = !string.IsNullOrEmpty(lastText);
-            retry.Enabled = keys.Mode == Mode.Idle && File.Exists(failedPath);
+            retry.Enabled = keys.Mode == Mode.Idle && Settings.Failed.Length > 0;
         };
         tray.ContextMenuStrip = menu;
         tray.Visible = true;
@@ -1653,6 +1679,8 @@ class App
             return;
         }
         recording = true;
+        parts.Clear();
+        quiet = 0;
         pillTurn++;
         pill.ShowListening();
         timer.Start();
@@ -1677,11 +1705,30 @@ class App
     void Tick()
     {
         if (!recording) { timer.Stop(); return; }
-        pill.Push(Mic.Level());
+        int level = Mic.Level();
+        pill.Push(level);
         // Normally the hook reports the release. This catches one hidden by the lock screen or an admin prompt.
         int[] sc = keys.Active;
         if (sc.Where(Hotkeys.IsModifier).Any(k => !Keyboard.Down(k) && !(sc.Length > 1 && Keyboard.Down(OtherSide(k))))) Released();
-        if (recording && clock.Elapsed.TotalSeconds > MaxSeconds) { keys.Mode = Mode.Busy; var ignored = Finish(); }
+
+        // ponytail: a fixed idea of quiet. In a noisy room it cuts when the countdown ends instead.
+        quiet = level < 500 ? quiet + 1 : 0;
+        double left = PartSeconds - clock.Elapsed.TotalSeconds;
+        if (left <= 0 || (left < Countdown && quiet >= 10))
+        {
+            if (parts.Count == MaxParts - 1) { keys.Mode = Mode.Busy; var ignored = Finish(); return; }
+            SendPart();
+            clock.Restart();
+            left = PartSeconds;
+        }
+        pill.Notice(left < Countdown ? "0:" + Math.Ceiling(left).ToString("00") : parts.Count > 0 && clock.Elapsed.TotalSeconds < 2 ? "Saved" : "");
+    }
+
+    void SendPart()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "ramble-part-" + Guid.NewGuid().ToString("N") + ".wav");
+        Mic.Save(path);
+        parts.Add(new Part { Path = path, Text = ToText(path, exact) });
     }
 
     static int OtherSide(int vk) { return vk == 0x5B ? 0x5C : vk == 0x5C ? 0x5B : vk ^ 1; }
@@ -1692,6 +1739,8 @@ class App
         recording = false;
         timer.Stop();
         Mic.Discard();
+        // Parts already saved stay in History, so a slip of the finger never costs ten minutes.
+        foreach (Part p in parts) { string path = p.Path; p.Text.ContinueWith(t => File.Delete(path)); }
         pill.Hide();
     }
 
@@ -1702,22 +1751,56 @@ class App
         timer.Stop();
         try
         {
-            File.Delete(wavPath);
-            Mic.Save(wavPath);
             pill.ShowThinking();
-            string text = await ToText(wavPath, exact);
-            if (text == null) { Flash("Didn't hear anything"); return; }
-            await Insert(text + " ");
-            if (step == 2) { tested = true; Refresh(); }
-            pill.Hide();
+            Mic.Discard();
+            SendPart();
+            var texts = new List<string>();
+            var failed = new List<string>();
+            Exception problem = null;
+            foreach (Part p in parts)
+            {
+                Exception error = null;
+                // Earlier parts get a second try, in case the connection has come back since.
+                for (int tries = p == parts.Last() ? 1 : 2, n = 0; n < tries; n++)
+                {
+                    error = null;
+                    try
+                    {
+                        string text = await (n == 0 ? p.Text : ToText(p.Path, exact));
+                        if (text != null) texts.Add(text);
+                        break;
+                    }
+                    catch (Exception ex) { error = ex; }
+                }
+                if (error == null) continue;
+                problem = error;
+                if (File.Exists(p.Path)) failed.Add(p.Path);
+            }
+            if (failed.Count > 0) Keep(failed);
+            if (texts.Count > 0)
+            {
+                lastText = string.Join(" ", texts);
+                await Insert(lastText + " ");
+                if (step == 2) { tested = true; Refresh(); }
+            }
+            if (problem != null) Flash(Friendly(problem) + (failed.Count > 0 ? ". Recording kept, see tray icon" : ""));
+            else if (texts.Count == 0) Flash("Didn't hear anything");
+            else pill.Hide();
         }
-        catch (Exception ex)
-        {
-            bool kept = File.Exists(wavPath);
-            if (kept) { Directory.CreateDirectory(Settings.Dir); File.Copy(wavPath, failedPath, true); failedExact = exact; File.Delete(wavPath); }
-            Flash(Friendly(ex) + (kept ? ". Recording kept, see tray icon" : ""));
-        }
+        catch (Exception ex) { Flash(Friendly(ex)); }
         finally { keys.Mode = Mode.Idle; }
+    }
+
+    void Keep(List<string> recordings)
+    {
+        Directory.CreateDirectory(Settings.Dir);
+        foreach (string f in Settings.Failed) File.Delete(f);
+        for (int i = 0; i < recordings.Count; i++)
+        {
+            File.Copy(recordings[i], Settings.At("failed" + i.ToString("00") + ".wav"));
+            File.Delete(recordings[i]);
+        }
+        failedExact = exact;
     }
 
     // Recording to clean text. The recording is only deleted once we have its words.
@@ -1749,9 +1832,11 @@ class App
         try
         {
             pill.ShowThinking();
-            string text = await ToText(failedPath, failedExact);
-            if (text != null) WinForms.Clipboard.SetText(text);
-            Flash(text == null ? "Didn't hear anything" : "Copied. Press Ctrl + V to paste");
+            var texts = new List<string>();
+            foreach (string path in Settings.Failed) texts.Add(await ToText(path, failedExact));
+            string text = string.Join(" ", texts.Where(t => t != null));
+            if (text != "") WinForms.Clipboard.SetText(lastText = text);
+            Flash(text == "" ? "Didn't hear anything" : "Copied. Press Ctrl + V to paste");
         }
         catch (Exception ex) { Flash(Friendly(ex)); }
         finally { keys.Mode = Mode.Idle; }
@@ -1979,10 +2064,12 @@ static class Tests
         Settings.UseForTest(old);
         Settings.SaveKey("secret");
         Words.Save(new[] { "Priya" });
+        File.WriteAllText(Settings.At("failed01.wav"), "");
+        File.WriteAllText(Settings.At("failed.wav"), "");
         Check("the key is not readable on disk", !File.ReadAllText(Settings.At("key.dat")).Contains("secret"));
         Settings.MoveTo(moved);
         Check("moving the folder takes everything", Settings.Dir == Path.Combine(moved, "Ramble") && Settings.LoadKey() == "secret" && Words.Load().Count == 1
-            && !File.Exists(Path.Combine(old, "key.dat")));
+            && !File.Exists(Path.Combine(old, "key.dat")) && string.Join(" ", Settings.Failed.Select(Path.GetFileName)) == "failed.wav failed01.wav");
         Check("the new folder is remembered after a restart", Settings.FindDir() == Settings.Dir);
         Settings.UseForTest(old);
         File.WriteAllText(Settings.At("shortcut.txt"), "120"); // as saved by the first version

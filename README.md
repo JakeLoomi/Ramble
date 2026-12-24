@@ -1,60 +1,90 @@
-<img src="assets/logo.svg" width="72" alt="Ramble logo">
+<h1 align="center"><img src="assets/logo.svg" height="72" alt="Ramble"></h1>
 
-# Ramble
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/JakeLoomi/Ramble?style=flat" alt="Licence"></a>
+  <img src="https://img.shields.io/badge/platform-Windows-lightgrey?style=flat" alt="Platform: Windows">
+  <a href="https://github.com/JakeLoomi/Ramble/releases/latest"><img src="https://img.shields.io/github/v/release/JakeLoomi/Ramble?style=flat&sort=semver" alt="Latest release"></a>
+  <a href="https://github.com/JakeLoomi/Ramble/releases"><img src="https://img.shields.io/github/downloads/JakeLoomi/Ramble/total?style=flat" alt="Downloads"></a>
+</p>
 
-Free, open source dictation for Windows. Press **Ctrl + Win**, talk, press it again. Clean text appears wherever you're typing.
+<p align="center">
+  Free, open source dictation for Windows.<br>
+  Turn messy thoughts into clean text, in any app.
+</p>
+
+<p align="center">
+  <a href="https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe">Download</a> &middot;
+  <a href="CHANGELOG.md">Changelog</a> &middot;
+  <a href="https://github.com/JakeLoomi/Ramble/issues">Issues</a>
+</p>
+
+---
+
+Press **Ctrl + Win**, talk, press it again. Your words appear wherever you're typing, without the ums or the changes of mind.
 
 > **You say:** "um let's have a meeting Thursday, actually no way, I'm busy Thursday, let's have a meeting Friday"
 >
 > **You get:** "Let's have a meeting Friday."
 
-<img src="assets/screenshot.png" width="760" alt="Ramble's Home page">
+<p align="center"><img src="assets/screenshot.png" width="760" alt="Ramble's Home page"></p>
 
-## Install
+## Download
 
-Open **PowerShell** from the Start menu, paste this and press Enter:
+Paste this into **PowerShell** to install Ramble, or to update it:
 
 ```powershell
 irm https://raw.githubusercontent.com/JakeLoomi/Ramble/main/install.ps1 | iex
 ```
 
-Ramble opens and walks you through adding a free [Groq](https://groq.com) key. Run the same line again to update.
+Or open [`Ramble.exe`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe) yourself. If Windows warns that it's unsigned, choose **More info**, then **Run anyway**.
 
-Prefer to download it? Get [Ramble.exe](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe) and open it. Windows may warn that it's unsigned: choose **More info**, then **Run anyway**.
+You need 64-bit Windows 10 or 11, a microphone and a free [Groq](https://groq.com) key. Setup shows you how to get one.
 
-Needs 64-bit Windows 10 or 11 and a microphone.
+## Features
 
-## Use
-
-| Press | To |
-| --- | --- |
-| Ctrl + Win | **Ramble**: turn messy thoughts into something structured |
-| Alt + Win | **Word for word**: type exactly what you say, minus the ums (English only) |
-| Either again, or the tick | Finish and insert your text |
-| Esc, or the cross | Cancel |
-| Ctrl + Alt + R | Open Ramble |
-
-Change any of these in **Settings**. Past dictations are in **History**, and names you want spelled your way go in **Dictionary**.
+- **Ramble** (Ctrl + Win): turns messy thoughts into something structured
+- **Word for word** (Alt + Win): types exactly what you say, minus the ums (English only)
+- **Long recordings**: talk for up to an hour, saved every 10 minutes
+- **History**: copy anything you've dictated before
+- **Dictionary**: names and terms spelled your way
+- **Your shortcuts**: change any of them in Settings. Esc cancels, and Ctrl + Alt + R opens Ramble
 
 ## Free limits
 
-Up to **4 hours of talking** and **200 recordings a day**, with at most 1 hour of talking in any hour and 10 minutes per recording. The **Limits** page shows what's left. [Groq sets these limits](https://console.groq.com/docs/rate-limits) and may change them.
+| | Free with your own Groq key |
+| --- | --- |
+| Each hour | 1 hour of talking |
+| Each day | 4 hours of talking, 200 recordings |
+
+Every 10 minutes of a long recording counts as one. The **Limits** page shows what's left. [Groq sets these limits](https://console.groq.com/docs/rate-limits) and may change them.
 
 ## Privacy
 
 - Ramble only listens while you dictate.
-- Your audio, its text and your dictionary words go to Groq, and nowhere else. See [Groq's data policy](https://console.groq.com/docs/your-data).
-- Your key and history stay on your PC, encrypted by Windows. Settings, usage counts and your dictionary are plain text files.
-- Recordings are deleted once transcribed. If one fails, it is kept unencrypted so you can recover it from the tray icon.
-- Everything is saved in `%APPDATA%\Ramble`, or a folder you choose in **Settings**.
+- Your audio, its text and your dictionary words go to [Groq](https://console.groq.com/docs/your-data), and nowhere else.
+- Your key and history stay on your PC, encrypted by Windows. Settings, usage counts and your dictionary are plain text.
+- Recordings are deleted once transcribed. If one fails, it's kept unencrypted so you can recover it from the tray icon.
 
-## Good to know
+## Build
 
-- Ramble can't type into apps running as administrator unless it is too.
-- To remove it, turn off **Start with Windows** in Settings, quit from the tray icon, then delete `%LOCALAPPDATA%\Programs\Ramble`, `%APPDATA%\Ramble` and the Start menu shortcut.
+```powershell
+git clone https://github.com/JakeLoomi/Ramble.git
+cd Ramble
+.\build.bat
+```
 
-## Build and contribute
+There is nothing to install: it uses the compiler that comes with Windows.
 
-Double-click `build.bat`. There is nothing to install. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md).
+## Contributing
 
-[MIT licence](LICENSE). Not connected to Groq, Wispr Flow or Typeless.
+Fork it, make a branch and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+[MIT](LICENSE). Not connected to Groq, Wispr Flow or Typeless.
+
+## Acknowledgements
+
+- [OpenAI Whisper](https://github.com/openai/whisper) and [GPT-OSS](https://github.com/openai/gpt-oss): the models that transcribe and tidy your words
+- [Groq](https://groq.com): runs them for free
+- [Geom](https://github.com/ThanosPoulakidas/Geom): the font in the logo

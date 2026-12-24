@@ -62,7 +62,7 @@
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent}"/>
-                <Setter TargetName="Knob" Property="Fill" Value="#000000"/>
+                <Setter TargetName="Knob" Property="Fill" Value="#1D1D1C"/>
                 <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -181,7 +181,8 @@
           <StackPanel DockPanel.Dock="Top">
             <StackPanel Orientation="Horizontal" Margin="6,0,0,20">
               <Image x:Name="Logo" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
-              <TextBlock Text="Ramble" FontSize="18" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
+              <!-- "Ramble" in Geom Bold (SIL Open Font License), as a shape so the font isn't needed -->
+              <Path Data="F1 M9.1 100V1.4H50.4Q62.9 1.4 71.5 5.4Q80.1 9.4 84.6 16.6Q89 23.7 89 33.3Q89 44.7 82.9 52.1Q76.8 59.6 66.4 62.9L92.8 100H67L43.7 66.2H31.5V100ZM31.5 48.7H48.3Q53.9 48.7 58.1 47.1Q62.2 45.5 64.5 42.3Q66.7 39 66.7 34.6Q66.7 27.4 62 24.1Q57.3 20.8 49 20.8H31.5ZM123.6 101.7Q116.6 101.7 110.5 98.8Q104.4 95.9 100.6 90.5Q96.9 85.1 96.9 77.2Q96.9 71.1 99.2 66.6Q101.5 62.2 105.6 59.4Q109.7 56.6 115.1 55.2Q120.5 53.8 126.7 53.8Q132.3 53.8 137.4 54.8Q142.4 55.8 146.1 57.3V55.6Q146.1 48.6 141.2 45.5Q136.2 42.4 127 42.4Q120.9 42.4 115 43.6Q109.1 44.8 102.8 47.6V31.5Q108.8 28.9 115.9 27.2Q122.9 25.6 131.7 25.6Q143.3 25.6 151.2 29Q159.1 32.4 163.2 39.3Q167.3 46.2 167.3 56.5V101.1L145.9 92.4Q141.7 96.8 136.4 99.2Q131 101.7 123.6 101.7ZM131.2 87.4Q135.7 87.4 139.4 85.8Q143.1 84.3 146.1 81.3V68.7Q143.7 67.4 140.4 66.5Q137.1 65.6 132.9 65.6Q128.8 65.6 125.4 66.9Q122.1 68.1 120.1 70.6Q118.1 73 118.1 76.5Q118.1 79.9 119.9 82.4Q121.8 84.8 124.8 86.1Q127.8 87.4 131.2 87.4ZM183.3 100V26.8L204.8 36.4Q209 31 214.7 28.1Q220.4 25.1 227.1 25.1Q234 25.1 239.7 28.1Q245.5 31 248.5 37.5Q252.8 31.6 258.9 28.4Q265 25.1 273.2 25.1Q281.3 25.1 286.9 28.8Q292.6 32.4 295.4 38.7Q298.3 44.9 298.3 52.5V100H276.7V59.4Q276.7 51.7 273.4 48Q270.1 44.4 264.6 44.4Q260.4 44.4 257.4 46.4Q254.5 48.5 253 51.9Q251.5 55.3 251.5 59.4V100H229.9V59.4Q229.9 52.5 226.8 48.5Q223.7 44.4 218 44.4Q214 44.4 211.2 46.2Q208.3 48 206.6 51.4Q204.9 54.8 204.9 59.4V100ZM359.1 101.5Q344.5 101.5 335.5 90.4L313.5 101.1V-2.7H335.1V37.6Q339.3 32.3 345 28.7Q350.7 25.1 359.1 25.1Q368.3 25.1 375.8 29.8Q383.4 34.4 388.1 43Q392.7 51.5 392.7 63.3Q392.7 75.1 388.1 83.7Q383.6 92.3 375.9 96.9Q368.3 101.5 359.1 101.5ZM352.9 83.4Q358.1 83.4 362.4 80.9Q366.6 78.4 369 73.8Q371.3 69.2 371.3 63.3Q371.3 58 369.1 53.4Q366.9 48.9 362.8 46.1Q358.7 43.4 352.9 43.4Q347.9 43.4 343.8 46Q339.6 48.6 337.1 53Q334.7 57.4 334.7 63.5Q334.7 69.2 337.1 73.7Q339.6 78.2 343.8 80.8Q347.9 83.4 352.9 83.4ZM404.9 100V-2.7H426.5V100ZM477.2 102.1Q466.2 102.1 457.5 97.1Q448.9 92.1 444 83.4Q439.2 74.7 439.2 63.6Q439.2 52.7 443.9 44.1Q448.6 35.5 457 30.5Q465.4 25.6 476.4 25.6Q485 25.6 491.6 28.7Q498.2 31.9 502.7 37.4Q507.2 43 509.6 50.1Q512.1 57.3 512.4 65L461.5 77.9Q464 81.7 468 83.8Q472.1 86 477.8 86Q482.4 86 487.5 84.8Q492.6 83.6 497.3 81.4Q502 79.2 505.3 76V94Q499.2 98.3 491.5 100.2Q483.8 102.1 477.2 102.1ZM460 63.3 491 55.3Q489.6 49.3 485.5 45.6Q481.5 42 475.4 42Q469.9 42 466.4 45.2Q462.9 48.3 461.3 53Q459.7 57.7 459.7 62.6Z" Fill="#FFFFFF" Stretch="Uniform" Height="15" Margin="11,0,0,0" VerticalAlignment="Center" AutomationProperties.Name="Ramble"/>
             </StackPanel>
             <RadioButton x:Name="HomeTab" Style="{StaticResource Tab}" Content="Home" Tag="&#xE80F;" IsChecked="True"/>
             <RadioButton x:Name="HistoryTab" Style="{StaticResource Tab}" Content="History" Tag="&#xE81C;"/>
@@ -337,8 +338,8 @@
               <Border Style="{StaticResource StatCard}" Padding="20,18,20,4"><StackPanel>
                 <TextBlock Style="{StaticResource Label}" Text="Say it in one go"/>
                 <TextBlock Style="{StaticResource Note}" Text="A 5 second recording and a 5 minute one each use 1 of your 200. Aim for a minute or so and you can use all 4 hours." Margin="0,2,0,16"/>
-                <TextBlock Style="{StaticResource Label}" Text="Keep each recording under 10 minutes"/>
-                <TextBlock Style="{StaticResource Note}" Text="Ramble stops there and inserts your words. Just press your keys again to carry on." Margin="0,2,0,16"/>
+                <TextBlock Style="{StaticResource Label}" Text="Talk for as long as you need"/>
+                <TextBlock Style="{StaticResource Note}" Text="Every 10 minutes Ramble counts down, saves at your next pause and keeps listening. Each part uses 1 of your 200." Margin="0,2,0,16"/>
                 <TextBlock Style="{StaticResource Label}" Text="Running low? Take a short break"/>
                 <TextBlock Style="{StaticResource Note}" Text="Your allowance comes back bit by bit all day, so there is no need to wait until midnight." Margin="0,2,0,16"/>
                 <TextBlock Style="{StaticResource Label}" Text="Run out? Your last recording is kept"/>
