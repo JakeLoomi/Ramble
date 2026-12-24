@@ -33,7 +33,7 @@ using WinForms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ramble")]
 [assembly: AssemblyProduct("Ramble")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 static class Program
 {
@@ -216,6 +216,7 @@ static class Usage
     // Groq's free limits for each Whisper model. https://console.groq.com/docs/rate-limits
     public static readonly int MaxRequests = 100 * Groq.Models.Length;
     public static readonly int MaxMinutes = 120 * Groq.Models.Length;
+    public static readonly int MaxHourMinutes = 30 * Groq.Models.Length;
 
     static string LogFile { get { return Settings.At("usage.csv"); } }
     static string TotalsFile { get { return Settings.At("totals.txt"); } }
@@ -225,7 +226,7 @@ static class Usage
         try
         {
             Directory.CreateDirectory(Settings.Dir);
-            var lines = Recent(File.Exists(LogFile) ? File.ReadAllLines(LogFile) : new string[0], DateTime.UtcNow).ToList();
+            var lines = Recent(File.Exists(LogFile) ? File.ReadAllLines(LogFile) : new string[0], DateTime.UtcNow, 24).ToList();
             lines.Add(Line(DateTime.UtcNow, t.Model, t.Seconds));
             File.WriteAllLines(LogFile, lines);
         }
@@ -233,13 +234,13 @@ static class Usage
         catch (UnauthorizedAccessException) { }
     }
 
-    public static void Read(out int requests, out double minutes)
+    public static void Read(int hours, out int requests, out double minutes)
     {
         string[] lines = { };
         try { lines = File.ReadAllLines(LogFile); }
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
-        Total(lines, DateTime.UtcNow, out requests, out minutes);
+        Total(lines, DateTime.UtcNow, hours, out requests, out minutes);
     }
 
     public static string Line(DateTime utc, string model, double seconds)
@@ -271,18 +272,18 @@ static class Usage
         catch (UnauthorizedAccessException) { }
     }
 
-    static IEnumerable<string> Recent(string[] lines, DateTime now)
+    static IEnumerable<string> Recent(string[] lines, DateTime now, int hours)
     {
         DateTime when;
         return lines.Where(l => DateTime.TryParse(l.Split(',')[0], CultureInfo.InvariantCulture, DateTimeStyles.None, out when)
-            && when > now.AddHours(-24));
+            && when > now.AddHours(-hours));
     }
 
-    public static void Total(string[] lines, DateTime now, out int requests, out double minutes)
+    public static void Total(string[] lines, DateTime now, int hours, out int requests, out double minutes)
     {
         requests = 0;
         double seconds = 0, s;
-        foreach (string l in Recent(lines, now))
+        foreach (string l in Recent(lines, now, hours))
         {
             requests++;
             if (double.TryParse(l.Split(',').Last(), NumberStyles.Float, CultureInfo.InvariantCulture, out s)) seconds += Math.Max(10, s);
@@ -1421,17 +1422,20 @@ class App
             : "Only listens while you dictate";
         Find<TextBlock>("FolderNote").Text = Settings.Dir;
 
-        int requests, words;
-        double minutes, seconds;
-        Usage.Read(out requests, out minutes);
+        int requests, hourRequests, words;
+        double minutes, hourMinutes, seconds;
+        Usage.Read(24, out requests, out minutes);
+        Usage.Read(1, out hourRequests, out hourMinutes);
+        double left = Math.Max(0, Usage.MaxMinutes - minutes);
+        int recordingsLeft = Math.Max(0, Usage.MaxRequests - requests);
         double used = Math.Min(1, Math.Max((double)requests / Usage.MaxRequests, minutes / Usage.MaxMinutes));
         Find<TextBlock>("UsagePercent").Text = Math.Ceiling(used * 100) + "%";
         Find<ProgressBar>("UsageBar").Value = used;
-        Find<TextBlock>("LimitCount").Text = requests + " of " + Usage.MaxRequests;
-        Find<ProgressBar>("LimitCountBar").Value = Math.Min(1, (double)requests / Usage.MaxRequests);
-        Find<TextBlock>("LimitAudio").Text = Math.Ceiling(minutes) + " of " + Usage.MaxMinutes + " min";
-        Find<ProgressBar>("LimitAudioBar").Value = Math.Min(1, minutes / Usage.MaxMinutes);
-        Find<TextBlock>("UsageNote").Text = requests + " of " + Usage.MaxRequests + " dictations in the last 24 hours";
+        Find<TextBlock>("UsageNote").Text = recordingsLeft == 0 ? "No recordings left for now" : Minutes(left) + " of talking left";
+        // Never promise more this hour than the day has left.
+        ShowLimit("Hour", Minutes(Math.Min(left, Math.Max(0, Usage.MaxHourMinutes - hourMinutes))) + " left", hourMinutes, Usage.MaxHourMinutes, " min used");
+        ShowLimit("Day", Minutes(left) + " left", minutes, Usage.MaxMinutes, " min used");
+        ShowLimit("Count", recordingsLeft + " left", requests, Usage.MaxRequests, " used");
 
         Usage.ReadTotals(out words, out seconds);
         Find<TextBlock>("StatWords").Text = words.ToString("N0");
@@ -1443,10 +1447,19 @@ class App
         RefreshSetup();
     }
 
+    void ShowLimit(string name, string left, double used, int max, string unit)
+    {
+        Find<TextBlock>("Limit" + name).Text = left;
+        Find<ProgressBar>("Limit" + name + "Bar").Value = Math.Min(1, used / max);
+        Find<TextBlock>("Limit" + name + "Note").Text = Math.Ceiling(used) + " of " + max + unit;
+    }
+
+    static string Minutes(double minutes) { return minutes < 1 ? "0 min" : Duration(Math.Floor(minutes) * 60); }
+
     static string Duration(double seconds)
     {
         var t = TimeSpan.FromSeconds(seconds);
-        return t.TotalHours >= 1 ? (int)t.TotalHours + " hr " + t.Minutes + " min" : t.TotalMinutes >= 1 ? t.Minutes + " min" : t.Seconds + " sec";
+        return t.TotalHours >= 1 ? (int)t.TotalHours + " hr" + (t.Minutes == 0 ? "" : " " + t.Minutes + " min") : t.TotalMinutes >= 1 ? t.Minutes + " min" : t.Seconds + " sec";
     }
 
     void ShowKeycaps(string which, int[] combo, string note)
@@ -1904,8 +1917,10 @@ static class Tests
         int used;
         double mins;
         var noon = new DateTime(2026, 1, 2, 12, 0, 0);
-        Usage.Total(new[] { Usage.Line(noon.AddHours(-25), "m", 60), Usage.Line(noon.AddHours(-1), "m", 3), Usage.Line(noon, "m", 50), "junk", "" }, noon, out used, out mins);
+        Usage.Total(new[] { Usage.Line(noon.AddHours(-25), "m", 60), Usage.Line(noon.AddHours(-1), "m", 3), Usage.Line(noon, "m", 50), "junk", "" }, noon, 24, out used, out mins);
         Check("usage counts the last 24 hours, 10 seconds minimum", used == 2 && mins == 1);
+        Usage.Total(new[] { Usage.Line(noon.AddHours(-2), "m", 600), Usage.Line(noon.AddMinutes(-50), "m", 120) }, noon, 1, out used, out mins);
+        Check("usage counts the last hour", used == 1 && mins == 2);
 
         var past = Enumerable.Range(0, 600).Select(n => new Dictation { Ticks = noon.AddHours(-9 * n).Ticks, Text = "caf\u00e9 " + n }).ToList();
         byte[] packed = History.Pack(past);

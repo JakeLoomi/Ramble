@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
+## 1.1.0 - 2026-12-24
+
+- The Limits page now shows how much talking you have left this hour and today, with tips for making it last.
+
 ## 1.0.0 - 2026-12-24
 
 First release.

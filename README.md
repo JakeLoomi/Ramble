@@ -46,7 +46,18 @@ Add names and terms, such as people, products or acronyms, and Ramble spells the
 
 ## What free gets you
 
-<img src="assets/limits.png" width="760" alt="The Limits page: dictations and audio used, Groq's limits, and how they work">
+<img src="assets/limits.png" width="760" alt="The Limits page: talking time left this hour and today, recordings left, and tips">
+
+You can talk for up to **4 hours a day**, and up to **1 hour in any hour**, across **200 recordings a day**. To get the most from it:
+
+- **Say it in one go.** A 5 second recording and a 5 minute one each use 1 of your 200. Aim for a minute or so and you can use all 4 hours.
+- **Keep each recording under 10 minutes.** Ramble stops there and inserts your words.
+- **Running low? Take a short break.** Your allowance comes back bit by bit all day.
+
+The **Limits** page shows what you have left. It counts Ramble's own use on this PC, so anything else using your key won't show.
+
+<details>
+<summary>The exact numbers</summary>
 
 Groq's published free limits, checked on 24 December 2026:
 
@@ -58,7 +69,9 @@ Groq's published free limits, checked on 24 December 2026:
 
 Ramble uses two Whisper models and two editing models, switching to the second when the first hits its limit. That makes about 200 dictations a day. Groq counts every clip as at least 10 seconds. Requests come back gradually, about one every 14 minutes per model.
 
-The **Free use** bar shows what you've used in the last 24 hours. It counts Ramble's own use on this PC, so anything else using your key won't show. Limits change: see [Groq's current list](https://console.groq.com/docs/rate-limits).
+Limits change: see [Groq's current list](https://console.groq.com/docs/rate-limits).
+
+</details>
 
 ## What it tidies up
 

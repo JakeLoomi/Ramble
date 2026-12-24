@@ -193,7 +193,7 @@
             <StackPanel>
               <DockPanel>
                 <TextBlock x:Name="UsagePercent" DockPanel.Dock="Right" FontWeight="SemiBold"/>
-                <TextBlock Style="{StaticResource Label}" Text="Free use"/>
+                <TextBlock Style="{StaticResource Label}" Text="Used today"/>
               </DockPanel>
               <ProgressBar x:Name="UsageBar" Maximum="1" Margin="0,10,0,8" AutomationProperties.Name="Free use"/>
               <TextBlock x:Name="UsageNote" Style="{StaticResource Note}" FontSize="12" Margin="0"/>
@@ -298,50 +298,52 @@
         </DockPanel>
 
         <DockPanel x:Name="LimitsPage">
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
-            <Button x:Name="GroqLimits" Content="Groq's current limits" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
-            <StackPanel>
-              <TextBlock Text="Limits" Style="{StaticResource Title}"/>
-              <TextBlock Style="{StaticResource Note}" FontSize="14" Margin="0,8,0,0" Text="Groq is free up to these amounts. The bars count Ramble on this PC over the last 24 hours."/>
-            </StackPanel>
-          </DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="Limits" Style="{StaticResource Title}"/>
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource Note}" FontSize="14" Margin="0,8,0,20"
+                     Text="Ramble is free for up to 4 hours of talking or 200 recordings a day. That's plenty for most people."/>
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
             <StackPanel>
-              <UniformGrid Columns="2">
-              <Border Style="{StaticResource StatCard}" Margin="0,0,6,12">
-                <StackPanel>
-                  <DockPanel><TextBlock x:Name="LimitCount" DockPanel.Dock="Right" FontWeight="SemiBold"/><TextBlock Style="{StaticResource Label}" Text="Dictations"/></DockPanel>
-                  <ProgressBar x:Name="LimitCountBar" Maximum="1" Margin="0,12,0,0" AutomationProperties.Name="Dictations"/>
-                </StackPanel>
-              </Border>
-              <Border Style="{StaticResource StatCard}" Margin="6,0,0,12">
-                <StackPanel>
-                  <DockPanel><TextBlock x:Name="LimitAudio" DockPanel.Dock="Right" FontWeight="SemiBold"/><TextBlock Style="{StaticResource Label}" Text="Audio"/></DockPanel>
-                  <ProgressBar x:Name="LimitAudioBar" Maximum="1" Margin="0,12,0,0" AutomationProperties.Name="Audio"/>
-                </StackPanel>
-              </Border>
+              <UniformGrid Columns="3">
+                <Border Style="{StaticResource StatCard}" Margin="0,0,8,12">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Note}" Text="This hour" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="LimitHour" Style="{StaticResource Stat}" FontSize="22"/>
+                    <ProgressBar x:Name="LimitHourBar" Maximum="1" Margin="0,12,0,8" AutomationProperties.Name="This hour"/>
+                    <TextBlock x:Name="LimitHourNote" Style="{StaticResource Note}" Margin="0"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCard}" Margin="4,0,4,12">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Note}" Text="Today" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="LimitDay" Style="{StaticResource Stat}" FontSize="22"/>
+                    <ProgressBar x:Name="LimitDayBar" Maximum="1" Margin="0,12,0,8" AutomationProperties.Name="Today"/>
+                    <TextBlock x:Name="LimitDayNote" Style="{StaticResource Note}" Margin="0"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource StatCard}" Margin="8,0,0,12">
+                  <StackPanel>
+                    <TextBlock Style="{StaticResource Note}" Text="Recordings today" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="LimitCount" Style="{StaticResource Stat}" FontSize="22"/>
+                    <ProgressBar x:Name="LimitCountBar" Maximum="1" Margin="0,12,0,8" AutomationProperties.Name="Recordings today"/>
+                    <TextBlock x:Name="LimitCountNote" Style="{StaticResource Note}" Margin="0"/>
+                  </StackPanel>
+                </Border>
               </UniformGrid>
-              <Border Background="{StaticResource Card}" CornerRadius="16" Margin="0,0,0,12"><Grid Margin="20,16,20,4"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Free limits per model" Margin="0,0,12,12" TextWrapping="Wrap" Foreground="{StaticResource Quiet}"/>
-                <TextBlock Grid.Row="0" Grid.Column="1" Text="Speech to text" Margin="0,0,12,12" TextWrapping="Wrap" Foreground="{StaticResource Quiet}"/>
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="Editing" Margin="0,0,12,12" TextWrapping="Wrap" Foreground="{StaticResource Quiet}"/>
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="Each minute" Margin="0,0,12,12" TextWrapping="Wrap" Foreground="{StaticResource Quiet}"/>
-                <TextBlock Grid.Row="1" Grid.Column="1" Text="10 requests" Margin="0,0,12,12" TextWrapping="Wrap"/>
-                <TextBlock Grid.Row="1" Grid.Column="2" Text="10 requests, 8,000 tokens" Margin="0,0,12,12" TextWrapping="Wrap"/>
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="Each hour" Margin="0,0,12,12" TextWrapping="Wrap" Foreground="{StaticResource Quiet}"/>
-                <TextBlock Grid.Row="2" Grid.Column="1" Text="30 minutes of audio" Margin="0,0,12,12" TextWrapping="Wrap"/>
-                <TextBlock Grid.Row="2" Grid.Column="2" Text="No limit" Margin="0,0,12,12" TextWrapping="Wrap"/>
-                <TextBlock Grid.Row="3" Grid.Column="0" Text="Each day" Margin="0,0,12,12" TextWrapping="Wrap" Foreground="{StaticResource Quiet}"/>
-                <TextBlock Grid.Row="3" Grid.Column="1" Text="100 requests, 2 hours of audio" Margin="0,0,12,12" TextWrapping="Wrap"/>
-                <TextBlock Grid.Row="3" Grid.Column="2" Text="100 requests, 200,000 tokens" Margin="0,0,12,12" TextWrapping="Wrap"/>
-              </Grid></Border>
-              <Border Style="{StaticResource StatCard}" Padding="20,16,20,6"><StackPanel>
-                <TextBlock Text="One dictation is one request, and a short clip counts as 10 seconds of audio." TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,12"/>
-                <TextBlock Text="There are two models for each job, each with its own allowance. When one runs out, Ramble uses the other." TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,12"/>
-                <TextBlock Text="Requests come back gradually, about one every 14 minutes per model. They don't all reset at midnight." TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,12"/>
-                <TextBlock Text="If the editing models run out, simple rules on your PC tidy your words instead." TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,12"/>
-                <TextBlock Text="If everything runs out, Ramble tells you how long to wait and keeps your recording." TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,12"/>
+              <Border Style="{StaticResource StatCard}" Padding="20,18,20,4"><StackPanel>
+                <TextBlock Style="{StaticResource Label}" Text="Say it in one go"/>
+                <TextBlock Style="{StaticResource Note}" Text="A 5 second recording and a 5 minute one each use 1 of your 200. Aim for a minute or so and you can use all 4 hours." Margin="0,2,0,16"/>
+                <TextBlock Style="{StaticResource Label}" Text="Keep each recording under 10 minutes"/>
+                <TextBlock Style="{StaticResource Note}" Text="Ramble stops there and inserts your words. Just press your keys again to carry on." Margin="0,2,0,16"/>
+                <TextBlock Style="{StaticResource Label}" Text="Running low? Take a short break"/>
+                <TextBlock Style="{StaticResource Note}" Text="Your allowance comes back bit by bit all day, so there is no need to wait until midnight." Margin="0,2,0,16"/>
+                <TextBlock Style="{StaticResource Label}" Text="Run out? Your last recording is kept"/>
+                <TextBlock Style="{StaticResource Note}" Text="Ramble tells you how long to wait. After that, right-click its icon by the clock to get the text." Margin="0,2,0,16"/>
               </StackPanel></Border>
+              <DockPanel Margin="0,16,0,0">
+                <Button x:Name="GroqLimits" Content="Groq's full limits" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <TextBlock Style="{StaticResource Note}" Margin="0" VerticalAlignment="Center"
+                           Text="Groq sets these limits. This counts Ramble on this PC only, and very short clips count as 10 seconds."/>
+              </DockPanel>
             </StackPanel>
           </ScrollViewer>
         </DockPanel>
