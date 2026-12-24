@@ -4,19 +4,18 @@
         Background="#000000" Foreground="#FFFFFF" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
   <Window.Resources>
-    <!-- Apple's dark system colours -->
-    <SolidColorBrush x:Key="Card" Color="#1C1C1E"/>
-    <SolidColorBrush x:Key="Raised" Color="#2C2C2E"/>
-    <SolidColorBrush x:Key="Hover" Color="#3A3A3C"/>
-    <SolidColorBrush x:Key="Line" Color="#38383A"/>
-    <SolidColorBrush x:Key="Quiet" Color="#A1A1A8"/>
-    <SolidColorBrush x:Key="Blue" Color="#0A84FF"/>
-    <SolidColorBrush x:Key="Green" Color="#30D158"/>
+    <!-- Waymark: warm greys, and the yellow of footpath markers for whatever is on, chosen or in use -->
+    <SolidColorBrush x:Key="Card" Color="#1B1A17"/>
+    <SolidColorBrush x:Key="Raised" Color="#2A2824"/>
+    <SolidColorBrush x:Key="Hover" Color="#393630"/>
+    <SolidColorBrush x:Key="Line" Color="#393630"/>
+    <SolidColorBrush x:Key="Quiet" Color="#A9A59A"/>
+    <SolidColorBrush x:Key="Accent" Color="#FFD02B"/>
 
     <Style x:Key="Ring">
       <Setter Property="Control.Template">
         <Setter.Value>
-          <ControlTemplate><Border Margin="-3" CornerRadius="13" BorderThickness="2" BorderBrush="{StaticResource Blue}"/></ControlTemplate>
+          <ControlTemplate><Border Margin="-3" CornerRadius="13" BorderThickness="2" BorderBrush="{StaticResource Accent}"/></ControlTemplate>
         </Setter.Value>
       </Setter>
     </Style>
@@ -44,10 +43,10 @@
     </Style>
 
     <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="Background" Value="{StaticResource Accent}"/>
       <Setter Property="Foreground" Value="#000000"/>
       <Style.Triggers>
-        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#D9D9DE"/></Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FFDE6B"/></Trigger>
       </Style.Triggers>
     </Style>
 
@@ -62,7 +61,8 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Track" Property="Background" Value="{StaticResource Green}"/>
+                <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent}"/>
+                <Setter TargetName="Knob" Property="Fill" Value="#000000"/>
                 <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -109,7 +109,7 @@
           </ControlTemplate>
         </Setter.Value>
       </Setter>
-      <Setter Property="Foreground" Value="{StaticResource Blue}"/>
+      <Setter Property="Foreground" Value="{StaticResource Accent}"/>
     </Style>
 
     <Style TargetType="ScrollBar">
@@ -122,7 +122,7 @@
               <Track.Thumb>
                 <Thumb>
                   <Thumb.Template>
-                    <ControlTemplate TargetType="Thumb"><Border Background="#636366" CornerRadius="3" Margin="4,2,0,2"/></ControlTemplate>
+                    <ControlTemplate TargetType="Thumb"><Border Background="#6B675D" CornerRadius="3" Margin="4,2,0,2"/></ControlTemplate>
                   </Thumb.Template>
                 </Thumb>
               </Track.Thumb>
@@ -137,7 +137,7 @@
         <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
       </Border>
       <ControlTemplate.Triggers>
-        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Blue}"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
       </ControlTemplate.Triggers>
     </ControlTemplate>
 
@@ -358,10 +358,18 @@
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
           <Border Background="{StaticResource Card}" CornerRadius="16" VerticalAlignment="Top"><StackPanel>
             <DockPanel Style="{StaticResource Row}">
-              <Button x:Name="ShortcutButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Start and finish"/>
+              <Button x:Name="ShortcutButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Ramble"/>
               <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource Label}" Text="Start and finish"/>
+                <TextBlock Style="{StaticResource Label}" Text="Ramble"/>
                 <TextBlock x:Name="ShortcutNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <Button x:Name="ExactKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Word for word"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Word for word"/>
+                <TextBlock x:Name="ExactKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
               </StackPanel>
             </DockPanel>
             <Border Style="{StaticResource Rule}"/>
@@ -436,7 +444,7 @@
 
     <DockPanel x:Name="Setup" Visibility="Collapsed">
       <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,16"><TextBlock x:Name="Step0" Text="How it works" FontWeight="SemiBold" FontSize="13"/><TextBlock Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Foreground="{StaticResource Quiet}" Margin="20,0" VerticalAlignment="Center"/><TextBlock x:Name="Step1" Text="Groq key" FontWeight="SemiBold" FontSize="13"/><TextBlock Text="&#xE76C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Foreground="{StaticResource Quiet}" Margin="20,0" VerticalAlignment="Center"/><TextBlock x:Name="Step2" Text="Try it" FontWeight="SemiBold" FontSize="13"/></StackPanel>
-      <ProgressBar x:Name="SetupBar" DockPanel.Dock="Top" Maximum="3" Height="3" Foreground="#FFFFFF" AutomationProperties.Name="Setup progress"/>
+      <ProgressBar x:Name="SetupBar" DockPanel.Dock="Top" Maximum="3" Height="3" AutomationProperties.Name="Setup progress"/>
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="11*"/><ColumnDefinition Width="9*"/></Grid.ColumnDefinitions>
         <DockPanel Margin="40,24,40,32">
@@ -453,8 +461,12 @@
             <Border x:Name="SetupShortcuts" Background="{StaticResource Card}" CornerRadius="16" Padding="0,6">
               <StackPanel>
                 <DockPanel Margin="16,8,10,8">
-                  <Button x:Name="SetupShortcutButton" DockPanel.Dock="Right" Padding="8,0" Margin="12,0,0,0" AutomationProperties.Name="Change: Start and finish"/>
-                  <TextBlock Style="{StaticResource Label}" Text="Start and finish" VerticalAlignment="Center"/>
+                  <Button x:Name="SetupShortcutButton" DockPanel.Dock="Right" Padding="8,0" Margin="12,0,0,0" AutomationProperties.Name="Change: Ramble"/>
+                  <TextBlock Style="{StaticResource Label}" Text="Ramble" VerticalAlignment="Center"/>
+                </DockPanel>
+                <DockPanel Margin="16,8,10,8">
+                  <Button x:Name="SetupExactKeysButton" DockPanel.Dock="Right" Padding="8,0" Margin="12,0,0,0" AutomationProperties.Name="Change: Word for word"/>
+                  <TextBlock Style="{StaticResource Label}" Text="Word for word" VerticalAlignment="Center"/>
                 </DockPanel>
                 <DockPanel Margin="16,8,10,8">
                   <Button x:Name="SetupCancelKeysButton" DockPanel.Dock="Right" Padding="8,0" Margin="12,0,0,0" AutomationProperties.Name="Change: Cancel"/>

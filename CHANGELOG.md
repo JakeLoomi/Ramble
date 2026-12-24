@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
+## 1.2.0 - 2026-12-24
+
+- Two modes. Ramble (Ctrl + Win) turns messy thoughts into something structured, now with paragraphs and lists where they help.
+- Word for word is new: press Alt + Win instead to keep exactly what you said, minus the ums. You can change the shortcut in Settings.
+- New logo, and new colours: warm greys with footpath-marker yellow.
+- More space between the bars and the buttons while you record, and the Thinking box is the same size.
+
 ## 1.1.1 - 2026-12-24
 
 - Clicking the usage card in the sidebar opens the Limits page.

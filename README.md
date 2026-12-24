@@ -25,10 +25,13 @@ You need 64-bit Windows 10 or 11 and a microphone. Ramble uses your default Wind
 
 | Do this | What happens |
 | --- | --- |
-| Press Ctrl + Win | Starts listening |
-| Press it again, or click the tick | Finishes and inserts your text |
+| Press Ctrl + Win | Starts **Ramble**: turns messy thoughts into something structured |
+| Press Alt + Win | Starts **Word for word**: types exactly what you say, minus the ums |
+| Press either again, or click the tick | Finishes and inserts your text |
 | Esc, or click the cross | Cancels |
 | Ctrl + Alt + R | Opens the Ramble window |
+
+In **Word for word**, nothing is reworded and changes of mind stay in. It skips the editing model, so ums are only removed in English.
 
 To change any of them, click its keys in **Settings** and press the ones you want, such as Right Alt or F9. Ramble refuses shortcuts that clash with each other, stop you typing, or are common in other apps, like Ctrl + C.
 
@@ -77,14 +80,15 @@ Limits change: see [Groq's current list](https://console.groq.com/docs/rate-limi
 
 - Ums, uhs, stutters and false starts.
 - Changes of mind: it keeps what you settled on and drops what you took back.
-- Punctuation, capitals, and lists you count out.
+- Punctuation and capitals.
+- Structure: new paragraphs for new topics, and lists for separate points or steps.
 
 It keeps your wording and your language, and never answers what you dictate. The edit is done by GPT-OSS 120B on Groq. If its limit is reached or it can't be reached, simple rules on your PC tidy the text instead. Those handle English only, and catch "scrap that" and swapped days, times and numbers, but not every change of mind.
 
 ## Privacy
 
 - Ramble never opens the microphone until you allow it, and only listens while you dictate. You can turn it off in Settings at any time.
-- Your audio is sent to Groq to be transcribed, then the text and your dictionary words are sent to Groq to be edited. Nothing goes anywhere else. See [Groq's data policy](https://console.groq.com/docs/your-data).
+- Your audio is sent to Groq to be transcribed, then the text and your dictionary words are sent to Groq to be edited. Word for word skips the edit. Nothing goes anywhere else. See [Groq's data policy](https://console.groq.com/docs/your-data).
 - Recordings are deleted once transcribed. If a request fails, the last recording stays in your storage folder, unencrypted, until you recover it, or a later failure replaces it.
 - Your last 500 dictations are kept on the **History** page so you can copy them again. They are stored only on this PC, encrypted by Windows for your user account. Press **Clear** to delete them all.
 - Your Groq key is never part of the app or this code. It is saved on your PC, encrypted by Windows for your user account, and only sent to Groq.
