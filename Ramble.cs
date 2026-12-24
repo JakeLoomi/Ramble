@@ -33,7 +33,7 @@ using WinForms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ramble")]
 [assembly: AssemblyProduct("Ramble")]
-[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyVersion("1.2.2.0")]
 
 static class Program
 {
@@ -1185,6 +1185,7 @@ class App
         {
             var frames = BitmapDecoder.Create(s, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
             window.Icon = frames.First(f => f.PixelWidth == 32);
+            Find<Image>("Logo").Source = frames.OrderByDescending(f => f.PixelWidth).First();
         }
         window.Height = Math.Min(window.Height, SystemParameters.WorkArea.Height);
         window.SourceInitialized += (s, e) =>

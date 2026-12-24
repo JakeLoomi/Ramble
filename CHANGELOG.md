@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
+## 1.2.2 - 2026-12-24
+
+- The logo inside the app is back on black, so it stands out.
+- Install or update with one line in PowerShell.
+
 ## 1.2.1 - 2026-12-24
 
 - Softer colours: dark grey in place of black.
