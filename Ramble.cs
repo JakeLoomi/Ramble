@@ -33,7 +33,7 @@ using WinForms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ramble")]
 [assembly: AssemblyProduct("Ramble")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
 
 static class Program
 {
@@ -1204,6 +1204,7 @@ class App
         keyBox.KeyDown += async (s, e) => { if (e.Key == System.Windows.Input.Key.Enter) await NextStep(); };
         keyBox.PasswordChanged += (s, e) => RefreshSetup();
         Find<Button>("OpenFolder").Click += (s, e) => { Directory.CreateDirectory(Settings.Dir); Process.Start(Settings.Dir); };
+        Find<Button>("UsageCard").Click += (s, e) => Find<RadioButton>("LimitsTab").IsChecked = true;
         Find<Button>("GroqLimits").Click += (s, e) => Process.Start("https://console.groq.com/docs/rate-limits");
         Find<Button>("Updates").Click += (s, e) => Process.Start("https://github.com/JakeLoomi/Ramble/releases");
         Find<TextBlock>("Version").Text = "Version " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3);

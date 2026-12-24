@@ -189,7 +189,12 @@
             <RadioButton x:Name="LimitsTab" Style="{StaticResource Tab}" Content="Limits" Tag="&#xE916;"/>
             <RadioButton x:Name="SettingsTab" Style="{StaticResource Tab}" Content="Settings" Tag="&#xE713;"/>
           </StackPanel>
-          <Border DockPanel.Dock="Bottom" VerticalAlignment="Bottom" Background="{StaticResource Raised}" CornerRadius="12" Padding="14,12,14,14">
+          <Button x:Name="UsageCard" DockPanel.Dock="Bottom" VerticalAlignment="Bottom" Height="Auto" Cursor="Hand" FontWeight="Normal" AutomationProperties.Name="Used today. Open Limits">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border Background="{TemplateBinding Background}" CornerRadius="12" Padding="14,12,14,14"><ContentPresenter/></Border>
+              </ControlTemplate>
+            </Button.Template>
             <StackPanel>
               <DockPanel>
                 <TextBlock x:Name="UsagePercent" DockPanel.Dock="Right" FontWeight="SemiBold"/>
@@ -198,7 +203,7 @@
               <ProgressBar x:Name="UsageBar" Maximum="1" Margin="0,10,0,8" AutomationProperties.Name="Free use"/>
               <TextBlock x:Name="UsageNote" Style="{StaticResource Note}" FontSize="12" Margin="0"/>
             </StackPanel>
-          </Border>
+          </Button>
         </DockPanel>
       </Border>
 
