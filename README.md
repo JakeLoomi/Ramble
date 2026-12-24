@@ -20,13 +20,7 @@
 
 ---
 
-Press **Ctrl + Win**, talk, press it again. Your words appear wherever you're typing, without the ums or the changes of mind.
-
-> **You say:** "um let's have a meeting Thursday, actually no way, I'm busy Thursday, let's have a meeting Friday"
->
-> **You get:** "Let's have a meeting Friday."
-
-<p align="center"><img src="assets/screenshot.png" width="760" alt="Ramble's Home page"></p>
+Ramble turns your voice into clean text in any Windows app. Press a shortcut, speak, and your words appear at your cursor, without the ums or the changes of mind. Choose between tidied-up text and word for word. It runs on your own free Groq key, with no account with us, no subscription and no telemetry, and it's fully open source.
 
 ## Download
 
@@ -42,12 +36,13 @@ You need 64-bit Windows 10 or 11, a microphone and a free [Groq](https://groq.co
 
 ## Features
 
-- **Ramble** (Ctrl + Win): turns messy thoughts into something structured
-- **Word for word** (Alt + Win): types exactly what you say, minus the ums (English only)
-- **Long recordings**: talk for up to an hour, saved every 10 minutes
-- **History**: copy anything you've dictated before
-- **Dictionary**: names and terms spelled your way
-- **Your shortcuts**: change any of them in Settings. Esc cancels, and Ctrl + Alt + R opens Ramble
+- **Ramble mode:** turns messy thoughts into something structured (Ctrl + Win)
+- **Word for word mode:** types exactly what you say, minus the ums, in English (Alt + Win)
+- **Long recordings:** talk for up to an hour, saved every 10 minutes
+- **History:** copy anything you've dictated before
+- **Dictionary:** get names and terms spelled your way
+- **Custom shortcuts:** change any of them in Settings
+- **Quick controls:** Esc cancels, and Ctrl + Alt + R opens Ramble
 
 ## Free limits
 
