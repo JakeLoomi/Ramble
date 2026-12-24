@@ -1,0 +1,14 @@
+# Changelog
+
+Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
+
+## 1.0.0 - 2026-12-24
+
+First release.
+
+- Press a shortcut, talk, press it again: clean text appears in the box you are typing in.
+- Removes ums and false starts, and keeps only what you settled on when you change your mind.
+- Shortcuts you can change for dictating, cancelling and opening Ramble.
+- History with copy buttons, and a dictionary for names and terms.
+- Free use shown as a percentage, with a page explaining Groq's limits.
+- Everything stays on your PC in a folder you can choose, with your key and history encrypted.

@@ -1,0 +1,11 @@
+*.exe
+
+# Personal data, in case the storage folder is ever inside the project
+*.dat
+*.wav
+usage.csv
+totals.txt
+words.txt
+shortcut.txt
+microphone-allowed
+folder.txt
