@@ -33,7 +33,7 @@ using WinForms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ramble")]
 [assembly: AssemblyProduct("Ramble")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
 
 static class Program
 {
@@ -961,7 +961,7 @@ static class Keyboard
 
 // ---------------------------------------------------------------- Recording pill
 
-// A black pill at the bottom of the screen: cancel, live bars, finish. Then "Thinking" while Groq works.
+// A dark pill at the bottom of the screen: cancel, live bars, finish. Then "Thinking" while Groq works.
 class Pill : Window
 {
     const int Count = 10;
@@ -995,7 +995,7 @@ class Pill : Window
                 Width = 2.5, Height = 2.5, RadiusX = 1.25, RadiusY = 1.25, Fill = Brushes.White,
                 Margin = new Thickness(1, 0, 1, 0), VerticalAlignment = VerticalAlignment.Center,
             });
-        var no = RoundButton("Cancel", "M 0,0 L 8,8 M 8,0 L 0,8", Brushes.White, Shade(0x3A), cancel);
+        var no = RoundButton("Cancel", "M 0,0 L 8,8 M 8,0 L 0,8", Brushes.White, Shade(0x43), cancel);
         var yes = RoundButton("Finish", "M 0,4.5 L 3.5,8 L 10,0.5", Brushes.Black, new SolidColorBrush(Color.FromRgb(0xFF, 0xD0, 0x2B)), finish);
         DockPanel.SetDock(no, Dock.Left);
         DockPanel.SetDock(yes, Dock.Right);
@@ -1003,7 +1003,7 @@ class Pill : Window
         listening.Children.Add(yes);
         listening.Children.Add(wave);
 
-        var fill = new Border { Background = Shade(0x3A), RenderTransform = progress };
+        var fill = new Border { Background = Shade(0x43), RenderTransform = progress };
         var layers = new Grid { Height = 36 };
         layers.Children.Add(fill);
         layers.Children.Add(listening);
@@ -1011,8 +1011,8 @@ class Pill : Window
         layers.SizeChanged += (s, e) => layers.Clip = new RectangleGeometry(new Rect(e.NewSize), 18, 18);
         Content = new Border
         {
-            Child = layers, CornerRadius = new CornerRadius(19), Background = Brushes.Black,
-            BorderThickness = new Thickness(1), BorderBrush = Shade(0x38),
+            Child = layers, CornerRadius = new CornerRadius(19), Background = Shade(0x1D),
+            BorderThickness = new Thickness(1), BorderBrush = Shade(0x43),
         };
 
         SizeChanged += (s, e) => Place();
@@ -1032,7 +1032,7 @@ class Pill : Window
         return (IntPtr)3;                    // MA_NOACTIVATE
     }
 
-    static Brush Shade(byte v) { return new SolidColorBrush(Color.FromRgb(v, (byte)(v - 3), (byte)(v - 9))); }
+    static Brush Shade(byte v) { return new SolidColorBrush(Color.FromRgb(v, v, (byte)(v - 1))); }
 
     static Border RoundButton(string name, string shape, Brush ink, Brush back, Action click)
     {
@@ -1088,7 +1088,7 @@ class Pill : Window
 
     public void ShowThinking()
     {
-        Display("Thinking", new SolidColorBrush(Color.FromRgb(0xA9, 0xA5, 0x9A)));
+        Display("Thinking", new SolidColorBrush(Color.FromRgb(0xB3, 0xB1, 0xAA)));
         // Groq gives no progress, so this eases towards the end and waits there.
         progress.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0, 0.92, TimeSpan.FromSeconds(2.5))
         {
@@ -1185,15 +1185,14 @@ class App
         {
             var frames = BitmapDecoder.Create(s, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
             window.Icon = frames.First(f => f.PixelWidth == 32);
-            Find<Image>("Logo").Source = frames.OrderByDescending(f => f.PixelWidth).First();
         }
         window.Height = Math.Min(window.Height, SystemParameters.WorkArea.Height);
         window.SourceInitialized += (s, e) =>
         {
             IntPtr h = new WindowInteropHelper(window).Handle;
-            int dark = 1, black = 0;
+            int dark = 1, grey = 0x1C1D1D; // blue, green, red: the window's own colour
             Native.DwmSetWindowAttribute(h, 20, ref dark, 4);  // dark title bar
-            Native.DwmSetWindowAttribute(h, 35, ref black, 4); // black title bar, Windows 11 only
+            Native.DwmSetWindowAttribute(h, 35, ref grey, 4); // Windows 11 only
         };
         window.Closing += (s, e) => { if (!quitting) { e.Cancel = true; StopCapture(); window.Hide(); } };
         window.Activated += (s, e) => Refresh(); // they may be back from Windows settings
@@ -1492,7 +1491,7 @@ class App
             caps.Children.Add(new Border
             {
                 Child = new TextBlock { Text = name, FontSize = 13 },
-                Background = new SolidColorBrush(Color.FromRgb(0x49, 0x46, 0x3E)),
+                Background = new SolidColorBrush(Color.FromRgb(0x55, 0x55, 0x51)),
                 CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 3, 8, 4), Margin = new Thickness(2, 0, 2, 0),
             });
         button.Content = caps;

@@ -2,6 +2,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
+## 1.2.1 - 2026-12-24
+
+- Softer colours: dark grey in place of black.
+
 ## 1.2.0 - 2026-12-24
 
 - Two modes. Ramble (Ctrl + Win) turns messy thoughts into something structured, now with paragraphs and lists where they help.

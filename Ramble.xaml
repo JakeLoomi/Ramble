@@ -1,15 +1,15 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Ramble" Width="940" Height="680" MinWidth="780" MinHeight="540" WindowStartupLocation="CenterScreen"
-        Background="#000000" Foreground="#FFFFFF" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
+        Background="#1D1D1C" Foreground="#FFFFFF" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
   <Window.Resources>
-    <!-- Waymark: warm greys, and the yellow of footpath markers for whatever is on, chosen or in use -->
-    <SolidColorBrush x:Key="Card" Color="#1B1A17"/>
-    <SolidColorBrush x:Key="Raised" Color="#2A2824"/>
-    <SolidColorBrush x:Key="Hover" Color="#393630"/>
-    <SolidColorBrush x:Key="Line" Color="#393630"/>
-    <SolidColorBrush x:Key="Quiet" Color="#A9A59A"/>
+    <!-- Waymark: dark greys, and the yellow of footpath markers for whatever is on, chosen or in use -->
+    <SolidColorBrush x:Key="Card" Color="#282827"/>
+    <SolidColorBrush x:Key="Raised" Color="#353533"/>
+    <SolidColorBrush x:Key="Hover" Color="#434340"/>
+    <SolidColorBrush x:Key="Line" Color="#434340"/>
+    <SolidColorBrush x:Key="Quiet" Color="#B3B1AA"/>
     <SolidColorBrush x:Key="Accent" Color="#FFD02B"/>
 
     <Style x:Key="Ring">
@@ -122,7 +122,7 @@
               <Track.Thumb>
                 <Thumb>
                   <Thumb.Template>
-                    <ControlTemplate TargetType="Thumb"><Border Background="#6B675D" CornerRadius="3" Margin="4,2,0,2"/></ControlTemplate>
+                    <ControlTemplate TargetType="Thumb"><Border Background="#77756F" CornerRadius="3" Margin="4,2,0,2"/></ControlTemplate>
                   </Thumb.Template>
                 </Thumb>
               </Track.Thumb>
@@ -180,7 +180,13 @@
         <DockPanel>
           <StackPanel DockPanel.Dock="Top">
             <StackPanel Orientation="Horizontal" Margin="6,0,0,20">
-              <Image x:Name="Logo" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <!-- assets/logo.svg, on grey -->
+              <Viewbox Width="34" Height="34">
+                <Canvas Width="1000" Height="1000" Background="{StaticResource Hover}">
+                  <Canvas.Clip><RectangleGeometry Rect="0,0,1000,1000" RadiusX="220" RadiusY="220"/></Canvas.Clip>
+                  <Path Stroke="#FFFFFF" StrokeThickness="130.1" Data="M -96.1 896.0 L -8.1 874.7 C 66.0 856.7 119.9 802.4 163.9 730.2 C 206.3 660.5 233.4 593.6 261.3 532.9 C 291.3 467.5 319.7 404.7 357.2 341.6 C 396.1 276.0 439.4 216.0 499.2 172.1 C 566.2 122.8 638.1 113.2 702.6 130.7 C 780.4 151.7 829.2 213.2 839.9 288.1 C 850.4 361.2 817.8 435.4 770.8 490.8 C 718.4 552.4 665.8 584.9 604.8 632.7 C 548.3 677.1 499.8 727.8 513.7 811.0 C 527.8 894.9 610.6 977.0 675.8 1023.0 L 749.8 1075.3"/>
+                </Canvas>
+              </Viewbox>
               <TextBlock Text="Ramble" FontSize="18" FontWeight="Bold" Margin="10,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
             <RadioButton x:Name="HomeTab" Style="{StaticResource Tab}" Content="Home" Tag="&#xE80F;" IsChecked="True"/>
