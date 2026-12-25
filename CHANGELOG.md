@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
+## 1.5.0 - 2026-12-25
+
+- Styles replace tones: As spoken, Email, Message, AI prompt, Notes and Concise. Professional is now Email and Casual is now Message.
+- The bar shows your style or Translate language while you talk. Click it to change, or press Tab to move to the next one.
+- Choose your style and Translate language on Home.
+- Translate now only translates, whichever style you use.
+
 ## 1.4.1 - 2026-12-25
 
 - Tones now change how your text is worded. Before, Casual did almost nothing and Professional did very little.

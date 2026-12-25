@@ -47,7 +47,7 @@ Il te faut Windows 10 ou 11 en 64 bits, un micro et une clé [Groq](https://groq
 - **Mode Ramble :** transforme des idées en vrac en texte structuré (Ctrl + Win)
 - **Mode Mot à mot :** écrit exactement ce que tu dis, sans les « euh », en anglais (Alt + Win)
 - **Mode Traduire :** parle dans une langue et écris dans une autre, parmi une trentaine (Ctrl + Alt + T)
-- **Tons :** tel quel, ou professionnel, décontracté ou concis
+- **Styles :** tel quel, ou en e-mail, message, prompt IA, notes ou version concise. Appuie sur Tab en parlant pour changer
 - **Longs enregistrements :** parle jusqu'à une heure, sauvegardé toutes les 10 minutes
 - **Historique :** recopie tout ce que tu as déjà dicté
 - **Dictionnaire :** les noms et les termes écrits comme toi

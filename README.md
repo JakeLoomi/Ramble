@@ -47,7 +47,7 @@ You need 64-bit Windows 10 or 11, a microphone and a free [Groq](https://groq.co
 - **Ramble mode:** turns messy thoughts into something structured (Ctrl + Win)
 - **Word for word mode:** types exactly what you say, minus the ums, in English (Alt + Win)
 - **Translate mode:** speak in one language and type in another, from about 30 (Ctrl + Alt + T)
-- **Tones:** keep it as spoken, or make it professional, casual or concise
+- **Styles:** write as spoken, or as an email, message, AI prompt, notes or something concise. Press Tab while talking to switch
 - **Long recordings:** talk for up to an hour, saved every 10 minutes
 - **History:** copy anything you've dictated before
 - **Dictionary:** get names and terms spelled your way

@@ -47,7 +47,7 @@ Você precisa do Windows 10 ou 11 de 64 bits, um microfone e uma chave grátis d
 - **Modo Ramble:** transforma ideias soltas em algo organizado (Ctrl + Win)
 - **Modo Palavra por palavra:** digita exatamente o que você diz, sem os “ãh”, em inglês (Alt + Win)
 - **Modo Traduzir:** fale em um idioma e digite em outro, entre cerca de 30 (Ctrl + Alt + T)
-- **Tons:** como falado, ou profissional, descontraído ou conciso
+- **Estilos:** como falado, ou como e-mail, mensagem, prompt de IA, notas ou algo conciso. Aperte Tab enquanto fala para trocar
 - **Gravações longas:** fale por até uma hora, salvo a cada 10 minutos
 - **Histórico:** copie qualquer coisa que já ditou
 - **Dicionário:** nomes e termos escritos do seu jeito

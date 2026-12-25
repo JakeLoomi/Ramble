@@ -47,7 +47,7 @@ Du brauchst 64-Bit-Windows 10 oder 11, ein Mikrofon und einen kostenlosen [Groq]
 - **Ramble-Modus:** macht aus wirren Gedanken etwas Geordnetes (Strg + Win)
 - **Modus Wortwörtlich:** tippt genau, was du sagst, ohne die „Ähs“, auf Englisch (Alt + Win)
 - **Modus Übersetzen:** sprich in einer Sprache und tippe in einer anderen, rund 30 zur Wahl (Strg + Alt + T)
-- **Tonfall:** wie gesprochen, oder professionell, locker oder knapp
+- **Stile:** wie gesprochen, oder als E-Mail, Nachricht, KI-Prompt, Notizen oder knapp. Tab beim Sprechen wechselt
 - **Lange Aufnahmen:** bis zu eine Stunde sprechen, alle 10 Minuten gespeichert
 - **Verlauf:** kopiere alles, was du schon diktiert hast
 - **Wörterbuch:** Namen und Begriffe so geschrieben, wie du willst
