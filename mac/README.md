@@ -8,7 +8,13 @@ Press Control + Option + D, talk, and press it again. Tidied text is copied, and
 2. Open the zip and move Ramble to Applications.
 3. Open Ramble. macOS will say it can't check it, because it isn't notarised by Apple. Choose **Done**, then go to **System Settings > Privacy & Security** and choose **Open Anyway**.
 
-To update, replace the app with the new one and do step 3 again. macOS may also ask again for the microphone, pasting and Keychain.
+To update, replace the app with the new one and do step 3 again. macOS may also ask again for the microphone and pasting.
+
+### "Ramble wants to use your confidential information"
+
+You may see this after an update, once or twice. Choose **Always Allow**. Ramble keeps your Groq key and the key to your history in Keychain, and macOS checks with you because it sees each new version as a different app. The password it asks for is your Mac login password, which goes to macOS and not to Ramble. If you chose Deny, nothing is lost: quit Ramble and open it again.
+
+Only allow it for a copy you downloaded from [Releases](https://github.com/JakeLoomi/Ramble/releases) or built yourself.
 
 ## Build it yourself
 
