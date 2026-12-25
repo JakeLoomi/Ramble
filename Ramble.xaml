@@ -1,16 +1,16 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Ramble" Width="940" Height="680" MinWidth="780" MinHeight="540" WindowStartupLocation="CenterScreen"
-        Background="#1D1D1C" Foreground="#FFFFFF" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
+        Background="@Back" Foreground="#FFFFFF" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
   <Window.Resources>
     <!-- Waymark: dark greys, and the yellow of footpath markers for whatever is on, chosen or in use -->
-    <SolidColorBrush x:Key="Card" Color="#282827"/>
-    <SolidColorBrush x:Key="Raised" Color="#353533"/>
-    <SolidColorBrush x:Key="Hover" Color="#434340"/>
-    <SolidColorBrush x:Key="Line" Color="#434340"/>
-    <SolidColorBrush x:Key="Quiet" Color="#B3B1AA"/>
-    <SolidColorBrush x:Key="Accent" Color="#FFD02B"/>
+    <SolidColorBrush x:Key="Card" Color="@Card"/>
+    <SolidColorBrush x:Key="Raised" Color="@Raised"/>
+    <SolidColorBrush x:Key="Hover" Color="@Hover"/>
+    <SolidColorBrush x:Key="Line" Color="@Line"/>
+    <SolidColorBrush x:Key="Quiet" Color="@Quiet"/>
+    <SolidColorBrush x:Key="Accent" Color="@Accent"/>
 
     <Style x:Key="Ring">
       <Setter Property="Control.Template">
@@ -46,7 +46,7 @@
       <Setter Property="Background" Value="{StaticResource Accent}"/>
       <Setter Property="Foreground" Value="#000000"/>
       <Style.Triggers>
-        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#FFDE6B"/></Trigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="@AccentHover"/></Trigger>
       </Style.Triggers>
     </Style>
 
@@ -62,7 +62,7 @@
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="Track" Property="Background" Value="{StaticResource Accent}"/>
-                <Setter TargetName="Knob" Property="Fill" Value="#1D1D1C"/>
+                <Setter TargetName="Knob" Property="Fill" Value="@Back"/>
                 <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -145,7 +145,7 @@
               <Track.Thumb>
                 <Thumb>
                   <Thumb.Template>
-                    <ControlTemplate TargetType="Thumb"><Border Background="#77756F" CornerRadius="3" Margin="4,2,0,2"/></ControlTemplate>
+                    <ControlTemplate TargetType="Thumb"><Border Background="@Scroll" CornerRadius="3" Margin="4,2,0,2"/></ControlTemplate>
                   </Thumb.Template>
                 </Thumb>
               </Track.Thumb>

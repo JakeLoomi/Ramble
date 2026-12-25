@@ -1,0 +1,86 @@
+{
+  "styles": [
+    { "name": "As spoken", "note": "Your own words, tidied up", "longest": { "times": 1.25, "plus": 5 }, "shortest": 0.3 },
+    { "name": "Email", "note": "A clear, polite work email", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.3 },
+    { "name": "Message", "note": "Short and friendly, like a text", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.2 },
+    { "name": "AI prompt", "note": "A clear instruction for an AI", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.2 },
+    { "name": "Notes", "note": "Brief bullet points", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.15 },
+    { "name": "Concise", "note": "The same points in fewer words", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.15 }
+  ],
+  "languages": [
+    "Arabic",
+    "Bengali",
+    "Chinese (Simplified)",
+    "Chinese (Traditional)",
+    "Czech",
+    "Danish",
+    "Dutch",
+    "English",
+    "Finnish",
+    "French",
+    "German",
+    "Greek",
+    "Hebrew",
+    "Hindi",
+    "Hungarian",
+    "Indonesian",
+    "Italian",
+    "Japanese",
+    "Korean",
+    "Norwegian",
+    "Polish",
+    "Portuguese",
+    "Romanian",
+    "Russian",
+    "Spanish",
+    "Swedish",
+    "Thai",
+    "Turkish",
+    "Ukrainian",
+    "Urdu",
+    "Vietnamese",
+    "Welsh"
+  ],
+  "appLanguages": [
+    { "code": "en", "name": "English", "culture": "en-US" },
+    { "code": "es", "name": "Español", "culture": "es-ES" },
+    { "code": "fr", "name": "Français", "culture": "fr-FR" },
+    { "code": "de", "name": "Deutsch", "culture": "de-DE" },
+    { "code": "pt", "name": "Português", "culture": "pt-BR" }
+  ],
+  "models": {
+    "listen": ["whisper-large-v3", "whisper-large-v3-turbo"],
+    "edit": [
+      { "name": "qwen/qwen3.8-27b", "effort": "none", "styleEffort": "none", "mostTokens": 1000 },
+      { "name": "openai/gpt-oss-120b", "effort": "low", "styleEffort": "medium" },
+      { "name": "openai/gpt-oss-20b", "effort": "medium", "styleEffort": "medium" }
+    ]
+  },
+  "americanSpelling": ["US", "CA", "PH"],
+  "groqLimits": {
+    "requestsADay": 100,
+    "minutesADay": 120,
+    "minutesAnHour": 30,
+    "shortestSeconds": 10
+  },
+  "recording": {
+    "partSeconds": 600,
+    "countdown": 30,
+    "parts": 6,
+    "silence": 200
+  },
+  "colours": {
+    "Back": "#1D1D1C",
+    "Card": "#282827",
+    "Raised": "#353533",
+    "Hover": "#434340",
+    "Line": "#434340",
+    "Quiet": "#B3B1AA",
+    "Accent": "#FFD02B",
+    "AccentHover": "#FFDE6B",
+    "Scroll": "#77756F",
+    "Keycap": "#555551",
+    "BarLine": "#434342",
+    "BarQuiet": "#B3B3B2"
+  }
+}

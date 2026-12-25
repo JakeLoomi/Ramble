@@ -1,0 +1,43 @@
+{
+  "clean": [
+    ["Um, so let's meet Thursday. No, scrap that, Friday.", "So let's meet Friday."],
+    ["Let's meet Thursday, no, scrap that, Friday.", "Let's meet Friday."],
+    ["let's meet Thursday no scrap that Friday", "Let's meet Friday"],
+    ["Let's meet on Thursday, no, on Friday at the office.", "Let's meet on Friday at the office."],
+    ["Let's meet Thursday. I mean Friday.", "Let's meet Friday."],
+    ["Book a table for four people, actually no, six people at seven.", "Book a table for six people at seven."],
+    ["Send it at 2pm, wait, make that 3pm, and copy in Priya.", "Send it at 3pm, and copy in Priya."],
+    ["It costs £50, sorry, £60.", "It costs £60."],
+    ["Hi Sam. Send it to Mark. Scratch that, send it to Priya tomorrow.", "Hi Sam. Send it to Priya tomorrow."],
+    ["Let's go to Nando's, scrap that, Pizza Express.", "Let's go to Pizza Express."],
+    ["I think, uh, we should, er, go.", "I think we should go."],
+    ["We did it, um. Ahh, then we left.", "We did it. Then we left."],
+    ["I I want the the blue one.", "I want the blue one."],
+    ["No, I actually really like Thursday.", "No, I actually really like Thursday."],
+    ["Don't forget that Friday is a holiday.", "Don't forget that Friday is a holiday."],
+    ["We should scrap that idea.", "We should scrap that idea."],
+    ["Can you make that Friday?", "Can you make that Friday?"],
+    ["Are you free Thursday? No, Friday is better.", "Are you free Thursday? No, Friday is better."],
+    ["She works in the ER. He had had enough.", "She works in the ER. He had had enough."],
+    ["I have three cats, actually they are lovely.", "I have three cats, actually they are lovely."],
+    ["🎉 Party Thursday, no, Friday 🎉", "🎉 Party Friday 🎉"]
+  ],
+  "wordForWord": [
+    ["Um, I, I think, uh, Thursday. No, scrap that, Friday.", "I, I think Thursday. No, scrap that, Friday."]
+  ],
+  "leftAlone": [
+    ["Er kommt um drei.", "german"]
+  ],
+  "edits": [
+    { "style": "As spoken", "said": "let's meet thursday no scrap that friday", "edited": "Let's meet Friday", "believe": true },
+    { "style": "Email", "said": "send me that file", "edited": "Could you please send me that file when you have a moment?", "believe": true },
+    { "style": "As spoken", "said": "hello there", "edited": "", "believe": false }
+  ],
+  "lengths": [
+    { "style": "As spoken", "said": 6, "edited": 30, "believe": false },
+    { "style": "As spoken", "said": 100, "edited": 20, "believe": false },
+    { "style": "Notes", "said": 100, "edited": 16, "believe": true },
+    { "style": "Email", "said": 100, "edited": 16, "believe": false },
+    { "style": "Message", "said": 100, "edited": 20, "believe": true }
+  ]
+}

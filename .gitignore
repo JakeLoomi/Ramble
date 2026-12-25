@@ -9,3 +9,8 @@ words.txt
 shortcut.txt
 microphone-allowed
 folder.txt
+
+# Mac build output
+mac/.build/
+mac/build/
+.DS_Store

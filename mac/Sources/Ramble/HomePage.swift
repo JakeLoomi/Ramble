@@ -1,0 +1,72 @@
+import RambleCore
+import SwiftUI
+
+struct HomePage: View {
+    let dictation: Dictation
+    @Bindable var place: Place
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(dictation.ready ? T("Press {0} and talk", dictation.dictate.name) : T("Microphone is off")).title()
+            Text(dictation.ready
+                ? T("Press it again and your words are copied, ready for ⌘V. {0} cancels.\nUse {1} to keep it word for word, or {2} to translate.", Shortcut.escape.name, dictation.exact.name, dictation.translate.name)
+                : T("Turn it on in Settings to start talking."))
+                .note(14).padding(.bottom, 4)
+            stats
+            choices
+            TrialBox(text: $place.trial, hint: T("Click here and try it. Say: \"Let's have a meeting Thursday. Actually no, I'm busy Thursday, let's do Friday.\""))
+        }
+    }
+
+    private var stats: some View {
+        let figures = dictation.figures
+        return HStack(spacing: 6) {
+            stat(figures.words.formatted(.number.locale(L.locale)), T("words dictated"))
+            stat(Usage.duration(figures.secondsSaved), T("saved by not typing"))
+            stat(figures.wordsAMinute.formatted(.number.locale(L.locale)), T("words a minute"))
+            stat(Usage.duration(figures.seconds), T("spent talking"))
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func stat(_ value: String, _ name: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).stat(20)
+            Text(name).note(12)
+        }
+        .padding(EdgeInsets(top: 8, leading: 12, bottom: 10, trailing: 10))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .card(12)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var choices: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(T("Write for")).fontWeight(.semibold)
+                Spacer(minLength: 0)
+                Text(T(Shared.app.styles.first { $0.name == dictation.style }!.note)).note()
+            }
+            .padding(.trailing, 4)
+            Flow(gap: 4, lineGap: 5) { ForEach(Choices.styles, id: \.self, content: chip) }
+            HStack(spacing: 12) {
+                Text(T("Translate into")).fontWeight(.semibold)
+                Spacer(minLength: 0)
+                Dropdown.languages(dictation, height: 32)
+            }
+            .padding(.trailing, 4)
+        }
+        .padding(EdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 8))
+        .card()
+    }
+
+    private func chip(_ style: String) -> some View {
+        let current = dictation.style == style
+        return Button { dictation.use(style: style) } label: {
+            Text(T(style)).font(.system(size: 13)).padding(.horizontal, 8).frame(height: 28)
+        }
+        .buttonStyle(current ? Filled(fill: .shared("Accent"), over: .shared("Accent"), ink: .black) : Filled())
+        .pointerStyle(.link)
+        .accessibilityAddTraits(current ? .isSelected : [])
+    }
+}

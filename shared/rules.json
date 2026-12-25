@@ -1,0 +1,15 @@
+{
+  "sorry": "(?:(?:no|oh|wait|sorry|actually|well|um)[\\s,.]+)*",
+  "fillers": "(?:,?\\s*)(?<![\\w'-])(?:(?:[Uu]+[hm]+|[Ee]+r+m*|[Aa]+h+|[Hh]m+)(?![\\w'-])[\\s,.\\u2026-]*)+",
+  "stutter": "\\b(I|a|the|and|to|we|it|in|of|so|but|my|you|he|she|they|if|on|for|with|this)(?:[,\\u2026-]*\\s+\\1\\b)+",
+  "scrap": "(?:[,.;!?\\u2026-]+\\s*{sorry}|\\s(?:no|oh|wait|sorry|actually)[\\s,.]+{sorry})(?:scrap|scratch|strike)\\s+that\\b[\\s,.:;-]*",
+  "swap": "[\\s,.;\\u2026-]+{sorry}(?:no|wait|sorry|actually|I mean|or rather|make (?:that|it))[\\s,.]+",
+  "kinds": [
+    "(?:(?:next|this)\\s)?(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|today|tomorrow|tonight",
+    "January|February|March|April|June|July|August|September|October|November|December",
+    "(?:[£$€]?\\d[\\d,.:]*\\d|[£$€]?\\d)(?:\\s?(?:am|pm|%))?|(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?(?:\\s(?:hundred|thousand|million))?"
+  ],
+  "newValue": "^(?:(?:on|at|for|to|in|by|it's|the|maybe|make it|make that|let's say)\\s+)*(?<v>{kind})(?!\\w)",
+  "oldValue": "(?<!\\w)(?<v>{kind})(?!\\w)(?<tail>(?:\\s+[\\w']+){0,2})$",
+  "named": "^(?<keep>.*\\b(?:to|at|for|with|on|in|from|by|the|a|an|my)\\s)\\S.*$"
+}
