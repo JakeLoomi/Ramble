@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/JakeLoomi/Ramble?style=flat" alt="Licence"></a>
-  <img src="https://img.shields.io/badge/platform-Windows-lightgrey?style=flat" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Mac-lightgrey?style=flat" alt="Platforms: Windows and Mac">
   <a href="https://github.com/JakeLoomi/Ramble/releases/latest"><img src="https://img.shields.io/github/v/release/JakeLoomi/Ramble?style=flat&sort=semver" alt="Latest release"></a>
   <a href="https://github.com/JakeLoomi/Ramble/releases"><img src="https://img.shields.io/github/downloads/JakeLoomi/Ramble/total?style=flat" alt="Downloads"></a>
 </p>
@@ -16,21 +16,24 @@
 </p>
 
 <p align="center">
-  Free, open source dictation for Windows.<br>
+  Free, open source dictation for Windows and Mac.<br>
   Turn messy thoughts into clean text, in any app.
 </p>
 
 <p align="center">
-  <a href="https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe">Download</a> &middot;
+  <a href="https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe">Windows</a> &middot;
+  <a href="https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble-Mac.zip">Mac</a> &middot;
   <a href="CHANGELOG.md">Changelog</a> &middot;
   <a href="https://github.com/JakeLoomi/Ramble/issues">Issues</a>
 </p>
 
 ---
 
-Ramble turns your voice into clean text in any Windows app. Press a shortcut, speak, and your words appear at your cursor, without the ums or the changes of mind. Choose between tidied-up text and word for word. It runs on your own free Groq key, with no account with us, no subscription and no telemetry, and it's fully open source.
+Ramble turns your voice into clean text in any app. Press a shortcut, speak, and your words appear at your cursor, without the ums or the changes of mind. Choose between tidied-up text and word for word. It runs on your own free Groq key, with no account with us, no subscription and no telemetry, and it's fully open source.
 
 ## Download
+
+### Windows
 
 Paste this into **PowerShell** to install Ramble, or to update it:
 
@@ -40,9 +43,21 @@ irm https://raw.githubusercontent.com/JakeLoomi/Ramble/main/install.ps1 | iex
 
 Or open [`Ramble.exe`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe) yourself. If Windows warns that it's unsigned, choose **More info**, then **Run anyway**.
 
-You need 64-bit Windows 10 or 11, a microphone and a free [Groq](https://groq.com) key. Setup shows you how to get one.
+You need 64-bit Windows 10 or 11.
+
+### Mac (trial)
+
+Download [`Ramble-Mac.zip`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble-Mac.zip), open it and move Ramble to Applications. The first time, macOS says it can't check the app, because Apple hasn't notarised it. Choose **Done**, then **Open Anyway** in **System Settings > Privacy & Security**.
+
+You need macOS 15 or later. It has its own shortcuts, and only types for you where macOS allows it. See the [Mac guide](mac/README.md).
+
+### Both
+
+You need a microphone and a free [Groq](https://groq.com) key. Setup shows you how to get one.
 
 ## Features
+
+The shortcuts here are for Windows. The [Mac guide](mac/README.md) has the Mac ones.
 
 - **Ramble mode:** turns messy thoughts into something structured (Ctrl + Win)
 - **Word for word mode:** types exactly what you say, minus the ums, in English (Alt + Win)
@@ -68,8 +83,8 @@ Every 10 minutes of a long recording counts as one. The **Limits** page shows wh
 
 - Ramble only listens while you dictate.
 - Your audio, its text and your dictionary words go to [Groq](https://console.groq.com/docs/your-data), and nowhere else.
-- Your key and history stay on your PC, encrypted by Windows. Settings, usage counts and your dictionary are plain text.
-- Recordings are deleted once transcribed. If one fails, it's kept unencrypted so you can recover it from the tray icon.
+- Your key and history stay on your computer, encrypted. Settings, usage counts and your dictionary are plain text.
+- Recordings are deleted once transcribed. If one fails, it's kept unencrypted so you can recover it from the tray or menu bar icon.
 
 ## Build
 
@@ -79,7 +94,7 @@ cd Ramble
 .\build.bat
 ```
 
-There is nothing to install: it uses the compiler that comes with Windows.
+There is nothing to install: it uses the compiler that comes with Windows. For the Mac app, see the [Mac guide](mac/README.md#build-it-yourself).
 
 ## Contributing
 

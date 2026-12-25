@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
+## 1.6.0 - 2026-12-25
+
+- Ramble for Mac, as a trial: the same modes, styles, translation, history and limits. It needs macOS 15 or later.
+- Windows and Mac now share the same prompts, clean-up rules and limits, and are released together.
+- French: fixes garbled accents in what the AI is told for AI prompt and Notes, and wording on Limits.
+
 ## 1.5.1 - 2026-12-25
 
 - Styles keep everything you said, including names, amounts and reasons, and no longer attach a reason to the wrong thing.

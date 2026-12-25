@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="../LICENSE"><img src="https://img.shields.io/github/license/JakeLoomi/Ramble?style=flat" alt="Lizenz"></a>
-  <img src="https://img.shields.io/badge/platform-Windows-lightgrey?style=flat" alt="Plattform: Windows">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Mac-lightgrey?style=flat" alt="Plattformen: Windows und Mac">
   <a href="https://github.com/JakeLoomi/Ramble/releases/latest"><img src="https://img.shields.io/github/v/release/JakeLoomi/Ramble?style=flat&sort=semver" alt="Neueste Version"></a>
   <a href="https://github.com/JakeLoomi/Ramble/releases"><img src="https://img.shields.io/github/downloads/JakeLoomi/Ramble/total?style=flat" alt="Downloads"></a>
 </p>
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  Kostenloses Open-Source-Diktieren für Windows.<br>
+  Kostenloses Open-Source-Diktieren für Windows und Mac.<br>
   Aus wirren Gedanken wird sauberer Text, in jeder App.
 </p>
 
@@ -28,7 +28,7 @@
 
 ---
 
-Ramble macht aus deiner Stimme sauberen Text in jeder Windows-App. Drück ein Tastenkürzel, sprich, und deine Worte erscheinen am Cursor, ohne „Ähs“ und ohne verworfene Gedanken. Du wählst zwischen aufgeräumtem Text und wortwörtlich. Ramble läuft mit deinem eigenen kostenlosen Groq-Schlüssel, ohne Konto bei uns, ohne Abo, ohne Telemetrie, und ist komplett Open Source.
+Ramble macht aus deiner Stimme sauberen Text in jeder App. Drück ein Tastenkürzel, sprich, und deine Worte erscheinen am Cursor, ohne „Ähs“ und ohne verworfene Gedanken. Du wählst zwischen aufgeräumtem Text und wortwörtlich. Ramble läuft mit deinem eigenen kostenlosen Groq-Schlüssel, ohne Konto bei uns, ohne Abo, ohne Telemetrie, und ist komplett Open Source.
 
 ## Herunterladen
 
@@ -41,6 +41,8 @@ irm https://raw.githubusercontent.com/JakeLoomi/Ramble/main/install.ps1 | iex
 Oder öffne selbst [`Ramble.exe`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe). Wenn Windows warnt, dass die Datei nicht signiert ist, wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
 
 Du brauchst 64-Bit-Windows 10 oder 11, ein Mikrofon und einen kostenlosen [Groq](https://groq.com)-Schlüssel. Die Einrichtung zeigt dir, wie du ihn bekommst.
+
+**Mac (Testversion):** Lade [`Ramble-Mac.zip`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble-Mac.zip) herunter, öffne die Datei und zieh Ramble in den Ordner „Programme“. Du brauchst macOS 15 oder neuer. Das erste Öffnen und die Tastenkürzel erklärt die [Mac-Anleitung](../mac/README.md) (auf Englisch).
 
 ## Funktionen
 
@@ -60,7 +62,7 @@ Du brauchst 64-Bit-Windows 10 oder 11, ein Mikrofon und einen kostenlosen [Groq]
 | | Gratis mit deinem eigenen Groq-Schlüssel |
 | --- | --- |
 | Pro Stunde | 1 Stunde Sprechen |
-| Pro Tag | 4 Stunden Sprechen, 200 Aufnahmen |
+| Pro Tag | 4 Stunden Sprechen, 200 Aufnahmen, 300 KI-Korrekturen |
 
 Je 10 Minuten einer langen Aufnahme zählen als eine. Die Seite **Limits** zeigt, was noch übrig ist. [Diese Limits legt Groq fest](https://console.groq.com/docs/rate-limits) und kann sie ändern.
 
@@ -68,7 +70,7 @@ Je 10 Minuten einer langen Aufnahme zählen als eine. Die Seite **Limits** zeigt
 
 - Ramble hört nur zu, während du diktierst.
 - Deine Aufnahme, der Text daraus und die Wörter aus deinem Wörterbuch gehen an [Groq](https://console.groq.com/docs/your-data) und sonst nirgendwohin.
-- Dein Schlüssel und dein Verlauf bleiben auf deinem PC, von Windows verschlüsselt. Einstellungen, Nutzungszähler und Wörterbuch sind Klartext.
+- Dein Schlüssel und dein Verlauf bleiben verschlüsselt auf deinem Computer. Einstellungen, Nutzungszähler und Wörterbuch sind Klartext.
 - Aufnahmen werden nach dem Transkribieren gelöscht. Schlägt eine fehl, bleibt sie unverschlüsselt erhalten, damit du sie über das Symbol neben der Uhr retten kannst.
 
 ## Bauen
@@ -91,6 +93,6 @@ Forke das Projekt, leg einen Branch an und öffne einen Pull Request. Siehe [CON
 
 ## Danksagung
 
-- [OpenAI Whisper](https://github.com/openai/whisper) und [GPT-OSS](https://github.com/openai/gpt-oss): die Modelle, die deine Worte transkribieren und aufräumen
+- [OpenAI Whisper](https://github.com/openai/whisper), [Qwen](https://github.com/QwenLM) und [GPT-OSS](https://github.com/openai/gpt-oss): die Modelle, die deine Worte transkribieren und aufräumen
 - [Groq](https://groq.com): führt sie kostenlos aus
 - [Geom](https://github.com/ThanosPoulakidas/Geom): die Schrift im Logo

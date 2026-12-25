@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="../LICENSE"><img src="https://img.shields.io/github/license/JakeLoomi/Ramble?style=flat" alt="Licença"></a>
-  <img src="https://img.shields.io/badge/platform-Windows-lightgrey?style=flat" alt="Plataforma: Windows">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Mac-lightgrey?style=flat" alt="Plataformas: Windows e Mac">
   <a href="https://github.com/JakeLoomi/Ramble/releases/latest"><img src="https://img.shields.io/github/v/release/JakeLoomi/Ramble?style=flat&sort=semver" alt="Última versão"></a>
   <a href="https://github.com/JakeLoomi/Ramble/releases"><img src="https://img.shields.io/github/downloads/JakeLoomi/Ramble/total?style=flat" alt="Downloads"></a>
 </p>
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  Ditado grátis e de código aberto para Windows.<br>
+  Ditado grátis e de código aberto para Windows e Mac.<br>
   Transforme ideias soltas em texto limpo, em qualquer app.
 </p>
 
@@ -28,7 +28,7 @@
 
 ---
 
-O Ramble transforma sua voz em texto limpo em qualquer app do Windows. Aperte um atalho, fale, e suas palavras aparecem no cursor, sem os “ãh” e sem as mudanças de ideia. Escolha entre texto organizado ou palavra por palavra. Ele funciona com a sua própria chave grátis da Groq, sem conta com a gente, sem assinatura e sem telemetria, e é totalmente de código aberto.
+O Ramble transforma sua voz em texto limpo em qualquer app. Aperte um atalho, fale, e suas palavras aparecem no cursor, sem os “ãh” e sem as mudanças de ideia. Escolha entre texto organizado ou palavra por palavra. Ele funciona com a sua própria chave grátis da Groq, sem conta com a gente, sem assinatura e sem telemetria, e é totalmente de código aberto.
 
 ## Baixar
 
@@ -41,6 +41,8 @@ irm https://raw.githubusercontent.com/JakeLoomi/Ramble/main/install.ps1 | iex
 Ou abra você mesmo o [`Ramble.exe`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe). Se o Windows avisar que ele não é assinado, escolha **Mais informações** e depois **Executar assim mesmo**.
 
 Você precisa do Windows 10 ou 11 de 64 bits, um microfone e uma chave grátis da [Groq](https://groq.com). A configuração mostra como conseguir.
+
+**Mac (em teste):** baixe o [`Ramble-Mac.zip`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble-Mac.zip), abra e mova o Ramble para Aplicativos. Você precisa do macOS 15 ou mais recente. Veja como abrir pela primeira vez, e os atalhos, no [guia do Mac](../mac/README.md) (em inglês).
 
 ## Recursos
 
@@ -60,7 +62,7 @@ Você precisa do Windows 10 ou 11 de 64 bits, um microfone e uma chave grátis d
 | | Grátis com a sua própria chave da Groq |
 | --- | --- |
 | Por hora | 1 hora de fala |
-| Por dia | 4 horas de fala, 200 gravações |
+| Por dia | 4 horas de fala, 200 gravações, 300 usos de retoques com IA |
 
 Cada 10 minutos de uma gravação longa contam como uma. A página **Limites** mostra o que resta. [A Groq define esses limites](https://console.groq.com/docs/rate-limits) e pode mudá-los.
 
@@ -68,7 +70,7 @@ Cada 10 minutos de uma gravação longa contam como uma. A página **Limites** m
 
 - O Ramble só ouve enquanto você dita.
 - Seu áudio, o texto dele e as palavras do seu dicionário vão para a [Groq](https://console.groq.com/docs/your-data), e para mais nenhum lugar.
-- Sua chave e seu histórico ficam no seu PC, criptografados pelo Windows. Configurações, contagem de uso e dicionário são texto simples.
+- Sua chave e seu histórico ficam no seu computador, criptografados. Configurações, contagem de uso e dicionário são texto simples.
 - As gravações são apagadas depois de transcritas. Se uma falhar, ela é guardada sem criptografia para você recuperar pelo ícone ao lado do relógio.
 
 ## Compilar
@@ -91,6 +93,6 @@ Faça um fork, crie um branch e abra um pull request. Veja [CONTRIBUTING.md](../
 
 ## Agradecimentos
 
-- [OpenAI Whisper](https://github.com/openai/whisper) e [GPT-OSS](https://github.com/openai/gpt-oss): os modelos que transcrevem e organizam suas palavras
+- [OpenAI Whisper](https://github.com/openai/whisper), [Qwen](https://github.com/QwenLM) e [GPT-OSS](https://github.com/openai/gpt-oss): os modelos que transcrevem e organizam suas palavras
 - [Groq](https://groq.com): roda eles de graça
 - [Geom](https://github.com/ThanosPoulakidas/Geom): a fonte do logotipo
