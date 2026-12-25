@@ -58,9 +58,25 @@ private func scratch() -> URL { FileManager.default.temporaryDirectory.appending
         usage.addTotals(words: 80, seconds: 30)
         usage.addTotals(words: 20, seconds: 30)
         let f = usage.figures(now: now)
-        #expect(f.requests == 2 && f.minutes == 2 && f.hourMinutes == 110.0 / 60)
+        #expect(f.minutes == 2 && f.hourMinutes == 110.0 / 60)
         #expect(f.words == 100 && f.secondsSaved == 90 && f.wordsAMinute == 100)
         #expect(Usage.duration(7500) == "2 hr 5 min" && Usage.minutes(0.4) == "0 min")
+    }
+
+    @Test func showsWhatGroqSaysIsLeft() {
+        let usage = Usage(folder: scratch()), now = Date(timeIntervalSince1970: 1_800_000_000)
+        let first = Shared.app.models.listen[0], second = Shared.app.models.listen[1]
+        for model in [first, second] { usage.add(Transcript(text: "", language: "", model: model, seconds: 5), at: now) }
+        #expect(usage.left([first, second], now: now) == (198, 200)) // our own log, until Groq has said
+        let answer = HTTPURLResponse(url: URL(string: "https://example.invalid")!, statusCode: 429, httpVersion: nil,
+                                     headerFields: ["x-ratelimit-limit-requests": "100", "x-ratelimit-remaining-requests": "10"])!
+        usage.note(first, answer, at: now)
+        #expect(usage.left([first], now: now.addingTimeInterval(1800)) == (12, 100)) // 1 back every 14.4 minutes
+        #expect(usage.left([first, second], now: now) == (109, 200))
+        #expect(usage.left([first], now: now.addingTimeInterval(3 * 86400)) == (100, 100))
+        #expect(usage.figures(now: now).recorded == 91 && usage.figures(now: now).tidyingLeft == 300)
+        usage.forgetLimits()
+        #expect(usage.left([first], now: now) == (99, 100))
     }
 
     @Test func keepsNewestFiveHundredEncrypted() throws {

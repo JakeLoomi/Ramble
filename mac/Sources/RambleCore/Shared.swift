@@ -9,7 +9,12 @@ public enum Shared {
             let longest: Longest, shortest: Double
         }
         public struct Models: Decodable, Sendable {
-            public struct Editor: Decodable, Sendable { let name: String, effort: String }
+            public struct Editor: Decodable, Sendable {
+                let name: String, effort: String, styleEffort: String
+                /// For a model that Groq lets write only so many a minute. It gets the shorter dictations, and is told how long an answer
+                /// to expect: otherwise Groq assumes 2,048 and refuses.
+                let mostTokens: Int?
+            }
             let listen: [String], edit: [Editor]
         }
         public struct Recording: Decodable, Sendable { public let partSeconds: Double, countdown: Double, parts: Int, silence: Int }
@@ -17,7 +22,7 @@ public enum Shared {
         public struct Language: Decodable, Sendable { public let code: String, name: String, culture: String }
         public struct Limits: Decodable, Sendable { let requestsADay: Int, minutesADay: Int, minutesAnHour: Int, shortestSeconds: Double }
 
-        public let styles: [Style], languages: [String], appLanguages: [Language], models: Models, groqLimits: Limits
+        public let styles: [Style], languages: [String], appLanguages: [Language], models: Models, groqLimits: Limits, americanSpelling: [String]
         public let recording: Recording, colours: [String: String]
     }
 

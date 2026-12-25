@@ -23,7 +23,21 @@ struct Examples: Decodable {
     @Test func tidiesTheAnswer() { #expect(Editing.tidyAnswer("<transcript>One  \nTwo</transcript>\n") == "One\nTwo") }
     @Test func everyPromptIsComplete() {
         let prompts = Shared.app.styles.map { Editing.prompt(style: $0.name) } + [Editing.prompt(language: "Welsh")]
-        #expect(Set(prompts).count == 7 && prompts.allSatisfy { !$0.contains("{") && !$0.contains("}") })
+        #expect(Set(prompts).count == 7 && prompts.allSatisfy { !$0.contains("{") && !$0.contains("}") && !$0.contains("\\") })
+        #expect(prompts[1..<6].allSatisfy { $0.contains("Leave nothing out") } && !prompts[0].contains("Leave nothing out"))
+    }
+    @Test func britishSpellingGoesByRegion() {
+        #expect(Editing.isBritish(language: "en-GB", region: "GB") && Editing.isBritish(language: "en-US", region: "AU"))
+        #expect(!Editing.isBritish(language: "en-GB", region: "US") && !Editing.isBritish(language: "fr-FR", region: "FR") && !Editing.isBritish(language: nil, region: "GB"))
+        func asks(_ spoken: String, _ language: String?, _ british: Bool = true) -> Bool {
+            Editing.system(style: "Email", language: language, spoken: spoken, words: [], british: british).contains("The speaker is British")
+        }
+        #expect(asks("English", nil) && asks("French", "English") && !asks("English", "French") && !asks("French", nil) && !asks("English", nil, false))
+    }
+    @Test func picksTheModels() {
+        let quick = "qwen/qwen3.8-27b", long = String(repeating: "word ", count: 400)
+        #expect(Editing.models(for: "hello", language: nil).map(\.name).first == quick && Editing.models(for: "hello", language: "Welsh").map(\.name).last == quick)
+        #expect(Editing.models(for: long, language: nil).map(\.name) == ["openai/gpt-oss-120b", "openai/gpt-oss-20b"])
     }
 }
 
@@ -145,13 +159,20 @@ struct Examples: Decodable {
         #expect(Fake.asked[1].body.contains("<transcript>um so"))
     }
 
-    @Test func rulesTakeOverWhenTheEditorIsOut() async throws {
-        Fake.answers = [heard, (429, [:], ""), (429, [:], "")]
+    @Test func rulesTakeOverWhenTheEditorsAreOut() async throws {
+        Fake.answers = [heard, (413, [:], ""), (429, [:], ""), (429, [:], "")]
         #expect(try await recordings.write(record(), using: groq)?.text == "So let's meet Friday")
     }
 
-    @Test func rulesTakeOverWhenTheEditorAnswersInstead() async throws {
-        Fake.answers = [heard, edited(Array(repeating: "word", count: 60).joined(separator: " "))]
+    @Test func theNextModelGetsATryWhenOneIsNoGood() async throws {
+        Fake.answers = [heard, edited("Let's", finish: "length"), edited("Let's meet Friday.")]
+        #expect(try await recordings.write(record(), using: groq)?.text == "Let's meet Friday.")
+        #expect(Fake.asked[1].body.contains("max_completion_tokens") && !Fake.asked[2].body.contains("max_completion_tokens"))
+        #expect(Fake.asked[2].body.contains("gpt-oss-120b"))
+    }
+
+    @Test func rulesTakeOverWhenTheEditorsAnswerInstead() async throws {
+        Fake.answers = [heard] + Array(repeating: edited(Array(repeating: "word", count: 60).joined(separator: " ")), count: 3)
         #expect(try await recordings.write(record(), using: groq)?.text == "So let's meet Friday")
     }
 
@@ -182,13 +203,13 @@ struct Examples: Decodable {
 
     @Test(arguments: [("Quedamos el", "length"), (String(repeating: "palabra ", count: 80), "stop")])
     func neverPassesOffABadTranslation(_ answer: String, _ finish: String) async throws {
-        Fake.answers = [heard, edited(answer, finish: finish)]
+        Fake.answers = [heard] + Array(repeating: edited(answer, finish: finish), count: 3)
         let written = try await recordings.write(record(.translate), using: groq, language: "Spanish")
         #expect(written?.untranslated == "the answer didn't look like a translation" && written?.text == "So let's meet Friday")
     }
 
     @Test func saysWhenTheStyleWasMissed() async throws {
-        Fake.answers = [heard, (429, [:], ""), (429, [:], "")]
+        Fake.answers = [heard, (429, [:], ""), (429, [:], ""), (429, [:], "")]
         let written = try await recordings.write(record(), using: groq, style: "Email")
         #expect(written?.styleless == "Free limit reached. Typed without your style")
     }

@@ -169,7 +169,7 @@ import RambleCore
     private func write(_ file: URL, style: String, language: String) async throws -> Recordings.Written? {
         guard let key else { throw GroqError(message: T("Groq rejected the API key")) }
         defer { reloadFigures() }
-        guard var written = try await recordings.write(file, using: Groq(key: key), style: style, language: language, words: dictionary.load(), usage: usage)
+        guard var written = try await recordings.write(file, using: Groq(key: key, usage: usage), style: style, language: language, words: dictionary.load(), usage: usage)
         else { return nil }
         lastText = written.text
         let saved = addToHistory(written.text)

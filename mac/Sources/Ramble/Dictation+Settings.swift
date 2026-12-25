@@ -29,6 +29,7 @@ extension Dictation {
         do {
             try await Groq(key: typed).checkKey()
             try Keychain.save(typed)
+            if key != typed { usage.forgetLimits(); reloadFigures() }
             key = typed
             return true
         } catch {

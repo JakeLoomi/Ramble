@@ -21,12 +21,31 @@ public enum Editing {
 
     /// The instructions for one request. `spoken` is the language Whisper heard, which only a style needs telling about,
     /// as its examples are mostly in English.
-    static func system(style: String, language: String?, spoken: String, words: [String]) -> String {
+    static func system(style: String, language: String?, spoken: String, words: [String], british: Bool = isBritish()) -> String {
         func piece(_ name: String) -> String { Shared.prompts.pieces[name]!.joined(separator: "\n") }
         var text = prompt(style: style, language: language)
         if language == nil && !spoken.isEmpty && style != Choices.styles[0] { text += "\n" + piece("spokenIn").replacingOccurrences(of: "{spoken}", with: spoken) }
+        if british && (language ?? spoken).lowercased() == "english" { text += "\n" + piece("britishSpelling") }
         if !words.isEmpty { text += "\n\n" + piece("spellings").replacingOccurrences(of: "{words}", with: words.joined(separator: ", ")) }
         return text
+    }
+
+    /// Whisper writes American English whoever is speaking, so this goes by the language and region the Mac is set to.
+    static func isBritish(language: String? = Locale.preferredLanguages.first, region: String? = Locale.current.region?.identifier) -> Bool {
+        guard let language, let region, language.hasPrefix("en") else { return false }
+        return !Shared.app.americanSpelling.contains(region)
+    }
+
+    /// The models to try, in order. Translate keeps the quick one for when the others have run out, as it has been tried in fewer languages.
+    static func models(for text: String, language: String?) -> [Shared.App.Models.Editor] {
+        let able = Shared.app.models.edit.filter { room(for: text, language: language) <= $0.mostTokens ?? .max }
+        return language == nil ? able : able.filter { $0.mostTokens == nil } + able.filter { $0.mostTokens != nil }
+    }
+
+    /// The longest answer to expect, in tokens.
+    static func room(for text: String, language: String?) -> Int {
+        let length = text.utf16.count
+        return (language == nil ? length / 2 : length) + 150
     }
 
     static func tidyAnswer(_ answer: String) -> String {

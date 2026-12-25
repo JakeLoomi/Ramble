@@ -15,7 +15,7 @@ You need macOS 15 or later, Xcode and a free [Groq](https://console.groq.com/key
 - **Permissions:** only the microphone is needed. Pasting for you is optional, and macOS decides which apps allow it.
 - **Your key** is in Keychain. **History** (the last 500) is one encrypted file beside the recordings, and its key is in Keychain too. **Recordings** are deleted once transcribed. If one fails it's kept, unencrypted, in `~/Library/Application Support/Ramble/Recordings`, and the menu bar icon can retry or delete it.
 - **Long dictations** are sent in 10 minute parts, cut at a pause, up to an hour.
-- **Free limits** are about 4 hours of talking or 200 recordings a day, set by Groq. Limits shows what this Mac has used.
+- **Free limits** are about 4 hours of talking or 200 recordings a day, set by Groq. Limits shows what is left of those and of AI tidying, by Groq's count, and how long you have talked on this Mac.
 - **Different from Windows:** text is always copied, and only pasted where macOS allows it. Tab and Esc can't be changed, dropdowns open the Mac's own menu, and the storage folder can be opened but not moved.
 - **Signing:** `build.sh` uses your Apple Development certificate if you have one, so permissions should survive a rebuild. It contains your name. Use `SIGN_AS=- ./build.sh` for a build to share.
 

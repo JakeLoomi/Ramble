@@ -13,10 +13,12 @@ public struct GroqError: LocalizedError, Equatable {
 
 /// Whisper turns speech into text. A language model then edits it into what you meant to say.
 public struct Groq: Sendable {
-    let key: String, base: URL, session: URLSession
+    let key: String, base: URL, session: URLSession, usage: Usage?
 
-    public init(key: String, base: URL = Groq.defaultBase, session: URLSession = Groq.privateSession) {
+    /// `usage` is told what Groq says is left.
+    public init(key: String, usage: Usage? = nil, base: URL = Groq.defaultBase, session: URLSession = Groq.privateSession) {
         self.key = key
+        self.usage = usage
         self.base = base
         self.session = session
     }
@@ -59,24 +61,34 @@ public struct Groq: Sendable {
     /// A language means Translate. None means Ramble, written in the style.
     public func edit(_ text: String, words: [String] = [], style: String = "As spoken", language: String? = nil, spoken: String = "") async throws -> String? {
         struct Message: Codable { let role: String, content: String? }
-        struct Question: Encodable { let model: String, temperature = 0, reasoning_effort: String, messages: [Message] }
+        struct Question: Encodable { let model: String, temperature = 0, reasoning_effort: String, max_completion_tokens: Int?, messages: [Message] }
         struct Answer: Decodable {
             struct Choice: Decodable { let message: Message, finish_reason: String? }
             let choices: [Choice]
         }
         let system = Editing.system(style: style, language: language, spoken: spoken, words: words)
-        let (data, _) = try await ask("chat/completions", Shared.app.models.edit.map(\.name), seconds: language == nil ? 10 : 30) { model in
-            let question = Question(model: model, reasoning_effort: Shared.app.models.edit.first { $0.name == model }!.effort, messages: [
-                Message(role: "system", content: system),
-                Message(role: "user", content: "<transcript>\(text)</transcript>"),
-            ])
-            return ("application/json", try JSONEncoder().encode(question))
+        var models = Editing.models(for: text, language: language)
+        while !models.isEmpty {
+            let trying = models
+            let (data, used) = try await ask("chat/completions", trying.map(\.name), seconds: language == nil ? 10 : 30) { name in
+                let model = trying.first { $0.name == name }!
+                let question = Question(
+                    model: name, reasoning_effort: language == nil && style != Choices.styles[0] ? model.styleEffort : model.effort,
+                    max_completion_tokens: model.mostTokens.map { _ in Editing.room(for: text, language: language) },
+                    messages: [
+                        Message(role: "system", content: system),
+                        Message(role: "user", content: "<transcript>\(text)</transcript>"),
+                    ])
+                return ("application/json", try JSONEncoder().encode(question))
+            }
+            let choice = try JSONDecoder().decode(Answer.self, from: data).choices.first
+            let edited = Editing.tidyAnswer(choice?.message.content ?? "")
+            let good = language == nil ? Editing.looksLikeAnEdit(said: text, edited: edited, style: style) : Editing.looksLikeATranslation(said: text, translated: edited)
+            // One cut off part way must not pass for the whole thing.
+            if good && choice?.finish_reason == "stop" { return edited }
+            models = Array(models.drop { $0.name != used }.dropFirst()) // the next one may do better
         }
-        let choice = try JSONDecoder().decode(Answer.self, from: data).choices.first
-        let edited = Editing.tidyAnswer(choice?.message.content ?? "")
-        if language == nil { return Editing.looksLikeAnEdit(said: text, edited: edited, style: style) ? edited : nil }
-        // A translation cut off part way must not pass for the whole thing.
-        return choice?.finish_reason == "stop" && Editing.looksLikeATranslation(said: text, translated: edited) ? edited : nil
+        return nil
     }
 
     /// Tries each model in turn, as each has its own free daily allowance.
@@ -89,10 +101,11 @@ public struct Groq: Sendable {
             request.setValue(type, forHTTPHeaderField: "Content-Type")
             request.httpBody = content
             let (data, response) = try await session.data(for: request)
+            usage?.note(model, response)
             if response.status == 200 { return (data, model) }
             problem = problem ?? Groq.explain(response, data)
             // Limit reached, model retired or server trouble: the other one may still work.
-            if response.status != 429 && response.status != 404 && response.status < 500 { break }
+            if response.status != 429 && response.status != 404 && response.status != 413 && response.status < 500 { break }
         }
         throw problem!
     }

@@ -57,6 +57,8 @@ struct MainView: View {
         .environment(\.locale, L.locale)
         .id(dictation.appLanguage) // redraws every word when it changes
         .onChange(of: place.page) { dictation.stopChanging(); dictation.reload() }
+        // The allowance comes back while you watch.
+        .task { while (try? await Task.sleep(for: .seconds(60))) != nil { dictation.reloadFigures() } }
         .onChange(of: place.step) { dictation.stopChanging(); dictation.keyNote = nil }
         .onChange(of: dictation.shortcutNotes) { _, notes in notes.values.forEach { AccessibilityNotification.Announcement($0).post() } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in dictation.refresh() }
@@ -125,7 +127,7 @@ private struct Sidebar: View {
     private var usage: some View {
         let figures = dictation.figures
         let percent = T("{0}%", Int((figures.used * 100).rounded(.up)))
-        let left = figures.requestsLeft == 0 ? T("No recordings left for now") : T("{0} of talking left", Usage.minutes(figures.minutesLeft))
+        let left = figures.recordingsLeft == 0 ? T("No recordings left for now") : T("{0} of talking left", Usage.minutes(figures.minutesLeft))
         return Button { place.page = .limits } label: {
             VStack(alignment: .leading, spacing: 0) {
                 HStack { Text(T("Used today")); Spacer(); Text(percent) }.fontWeight(.semibold)
