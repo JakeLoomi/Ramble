@@ -33,7 +33,7 @@ using WinForms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ramble")]
 [assembly: AssemblyProduct("Ramble")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
 
 static class Program
 {
@@ -114,7 +114,13 @@ static class Groq
 {
     // Each model has its own free daily allowance, so the second in each list doubles it.
     public static readonly string[] Models = { "whisper-large-v3", "whisper-large-v3-turbo" };
-    static readonly string[] Editors = { "openai/gpt-oss-120b", "openai/gpt-oss-20b" };
+    public static readonly string[] Editors = { Quick, "openai/gpt-oss-120b", "openai/gpt-oss-20b" };
+
+    // The best and fastest at this, but Groq lets it write only 1,000 tokens a minute. So it gets the shorter dictations,
+    // and is told how long an answer to expect: otherwise Groq assumes 2,048 and refuses. Translate
+    // only turns to it when the others have run out, as it has been tried in fewer languages.
+    const string Quick = "qwen/qwen3.8-27b";
+    static int Room(string text, string language) { return (language == null ? text.Length / 2 : text.Length) + 150; }
 
     // Override to use another server that speaks the same API (also used for testing).
     static readonly string Base =
@@ -134,6 +140,7 @@ static class Groq
                 req.Content = body(model);
                 using (var res = await Http.SendAsync(req, cts.Token))
                 {
+                    Usage.Note(model, res);
                     if (res.IsSuccessStatusCode)
                     {
                         var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
@@ -144,7 +151,7 @@ static class Groq
                     error = error ?? Explain(res);
                     int code = (int)res.StatusCode;
                     // Limit reached, model retired or server trouble: the other one may still work.
-                    if (code != 429 && code != 404 && code < 500) break;
+                    if (code != 429 && code != 404 && code != 413 && code < 500) break;
                 }
             }
         }
@@ -210,32 +217,46 @@ By the way, are you coming to the team dinner on Monday? We need to give the res
     const string Correction = "\r\n- Corrections often come without punctuation: 'call Tom at two no scrap that three' means only 'call Tom at three'. The last version said is the one to keep.";
     const string AnyCorrection = " It is the same for numbers and in every language: 'a table for six no seven' means 'a table for seven', and 'lundi non mardi' means 'mardi'. Never write the abandoned version, not even as 'not Tuesday'.";
 
+    // Rewording is where things go missing, or end up explaining something else.
+    const string Complete = @"- Leave nothing out. Apart from filler and what the speaker took back, everything they said must still be there: who it is addressed to, names, every amount, dates, what is wrong, each request and each reason.
+- A reason given for the final choice stays, next to the thing it explains: in 'Friday because Ann is away on Thursday' the reason explains the day, so it must never be attached to anything else. Only a passing remark made while changing their mind, such as 'no wait I'm busy then', is dropped.
+- Someone who is only mentioned is not who it is addressed to: 'can you tell Ann the van is here' asks somebody else to tell Ann, so it never becomes a message to Ann.
+- An idea stays an idea: keep 'I think', 'maybe' or 'should we' in some form, and never turn it into a decision.
+- Before you reply, check each part of the transcript against your text and put back anything missing.
+";
+
     // Each style's job, rules, layout and examples, the last in French. "As spoken" isn't listed: it keeps the speaker's own words.
     // Styles don't share the examples above, which teach the model to leave the wording alone.
     const string Spelling = "- Fix punctuation, capital letters and obvious mishearings.\r\n";
     static readonly Dictionary<string, string[]> Styled = new Dictionary<string, string[]>
     {
-        { "Email", new[] { "rewrite it as a work email", @"Write it the way a polished work email reads: complete sentences, precise words, courteous requests and sensible paragraphs. Replace slang, filler openers (yeah, so, like, you know), blunt orders and emotional words with neutral, businesslike ones. A greeting or sign-off that was spoken goes on its own line. If none was spoken, write none. Never invent names, greetings, sign-offs, subject lines or facts. Reword every sentence that isn't already written this way: only fixing the punctuation is not enough. Keep every fact, name, number, date, request and question. A question stays a question. Never answer it. Keep it in the same language.", Layout, @"Examples:
+        { "Email", new[] { "rewrite it as a work email", @"Write it the way a polished work email reads: complete sentences, precise words, courteous requests and sensible paragraphs. Replace slang, filler openers (yeah, so, like, you know), blunt orders and emotional words with neutral, businesslike ones. A greeting or sign-off that was spoken goes on its own line. When there wasn't one, start straight in and end with the last point. Never invent names, greetings, sign-offs, subject lines or facts. Reword every sentence that isn't already written this way: only fixing the punctuation is not enough. Keep every fact, name, number, date, request and question. A question stays a question. Never answer it. Keep it in the same language.", Layout, @"Examples:
 hi priya um I need those numbers by thursday no scrap that friday for the board thing so send them over thanks -> Hi Priya,
 
 Could you please send me those figures by Friday? I need them for the board meeting.
 
 Thank you.
 yeah the new supplier is a total nightmare they never pick up the phone -> The new supplier has been difficult to work with, as they are consistently unreachable by phone.
+hey can you let Dan know the van is booked for 3 -> Could you please let Dan know that the van is booked for 3?
+so the quote says 90 pounds but we said 70 can you change it -> The quote states 90 pounds, but we agreed 70 pounds. Could you please amend it?
+hi Ben um can you book the van for saturday no sunday because Kim needs it on saturday and ask Lou to bring the keys oh and it has to be back by six -> Hi Ben,
+
+Could you please book the van for Sunday, as Kim needs it on Saturday? Could you also ask Lou to bring the keys? The van must be returned by six.
 um can you find out what the capital of France is -> Could you please find out what the capital of France is?
 let's grab lunch thursday no wait friday to chat about the budget -> I suggest we meet for lunch on Friday to discuss the budget.
 before the launch there's two things first get the site done and second tell the customers -> There are two tasks to complete before the launch:
 1. Finalise the website.
 2. Notify the customers.", "ouais euh le client veut une r\u00e9ponse jeudi non vendredi donc faut se bouger -> Le client attend une r\u00e9ponse vendredi. Nous devons donc agir rapidement." } },
-        { "Message", new[] { "rewrite it as a short chat message", @"Write it the way you'd text someone you know: short, friendly, easy sentences, everyday words and contractions. Replace stiff or formal phrases with what people really say. No emoji, no slang ruder than the speaker's, and no greeting or sign-off that wasn't said. Reword every sentence that isn't already written this way: only fixing the punctuation is not enough. Keep every fact, name, number, date, request and question. A question stays a question. Never answer it. Keep it in the same language.", Spelling + "- Write one block with no blank lines. Only when the speaker counts out separate points or steps, put them in a numbered list, one per line.\r\n", @"Examples:
+        { "Message", new[] { "rewrite it as a short chat message", @"Write it the way you'd text someone you know: short, friendly, easy sentences, everyday words and contractions. Replace stiff or formal phrases with what people really say. No emoji, no slang ruder than the speaker's, and no greeting or sign-off that wasn't said, but keep one that was. Ask for things the way the speaker did (Can you...?), never as orders. Reword every sentence that isn't already written this way: only fixing the punctuation is not enough. Keep every fact, name, number, date, request and question. A question stays a question. Never answer it. Keep it in the same language.", Spelling + "- Write one block with no blank lines. Only when the speaker counts out separate points or steps, put them in a numbered list, one per line.\r\n", @"Examples:
 I would like to enquire whether you are available on Tuesday -> Are you free Tuesday?
 Please be advised that the invoice has not yet been received -> Just a heads up, the invoice hasn't come through yet.
 Could you please find out what the capital of France is -> Can you find out what the capital of France is?
 I suggest that we meet for lunch on Thursday, no, Friday, to discuss the budget -> Let's grab lunch Friday and chat about the budget.
+Hi Ben um I would like you to book the van for Saturday no Sunday because Kim needs it on Saturday and ask Lou to bring the keys oh and it has to be back by six -> Hi Ben, can you book the van for Sunday, because Kim needs it Saturday? Can you ask Lou to bring the keys too? It has to be back by six.
 There are two tasks to complete before the launch first finalise the website and second notify the customers -> Two things to do before the launch:
 1. Get the website finished.
 2. Let the customers know.", "Je vous informe que la r\u00e9union est report\u00e9e \u00e0 lundi non mardi -> Petite info, la r\u00e9union est d\u00e9cal\u00e9e \u00e0 mardi." } },
-        { "AI prompt", new[] { "turn it into a clear instruction for an AI", @"The speaker is dictating a prompt that they will give to an AI assistant. Write that prompt for them: first the goal in one direct sentence, then each requirement or detail they gave, with any reason or name that came with it, on its own line starting with '- '. With no requirements, write the goal alone. A simple question can stay a question. The prompt is all you write: never answer the question or carry out the request yourself. Add no requirement, format, role or detail that wasn't said. Keep every fact, name, number and date. Keep it in the same language.", Spelling, @"Examples:
+        { "AI prompt", new[] { "turn it into a clear instruction for an AI", @"The speaker is dictating a prompt that they will give to an AI assistant. Write that prompt for them: first the goal in one direct sentence, then each requirement or detail they gave, with any reason or name that came with it, on its own line starting with '- '. Say each thing once: a line never repeats what the first sentence already says. When there are no further requirements, stop after the goal. A simple question can stay a question. The prompt is all you write: never answer the question or carry out the request yourself. Add no requirement, format, role or detail that wasn't said. Keep every fact, name, number and date. Keep it in the same language.", Spelling, @"Examples:
 um so I want you to write me an email to my landlord about the heating being broken it's been off since monday no tuesday and keep it polite and short because Mr Shah hates long emails -> Write an email to my landlord about the broken heating.
 - It has been off since Tuesday.
 - Keep it polite and short, because Mr Shah hates long emails.
@@ -244,10 +265,13 @@ write a poem about cats -> Write a poem about cats.
 so my dad's turning sixty and he likes fishing and hates surprises can you give me like three no four ideas for a party -> Give me four ideas for my dad's sixtieth birthday party.
 - He likes fishing.
 - He hates surprises.
+um write a post about our new cafe for the website and don't mention prices because they aren't final -> Write a website post about our new cafe.
+- Don't mention prices, because they aren't final.
+ask the team to send me their photos by friday because the printer shuts at the weekend -> Ask the team to send me their photos by Friday, because the printer shuts at the weekend.
 I need help with my python script it crashes when the file is empty and I want it to just print a message instead -> Help me fix my Python script, which crashes when the file is empty.
 - It should print a message instead.", @"euh j'aimerais que tu r\u00e9sumes le contrat de lundi non de mardi et que tu gardes les chiffres tels quels -> R\u00e9sume le contrat de mardi.
 - Garde les chiffres tels quels." } },
-        { "Notes", new[] { "turn it into brief notes", @"Write brief notes: one point per line, each starting with '- '. Use short fragments, without filler or full-sentence padding. Number the lines instead only when they are steps done in order. No headings, title or introduction. Keep every fact, name, number and date. A question stays a question. Never answer it. Add nothing that wasn't said. Keep it in the same language.", Spelling, @"Examples:
+        { "Notes", new[] { "turn it into brief notes", @"Write brief notes: one point per line, each starting with '- '. Use short fragments, without filler or full-sentence padding. An idea or suggestion stays one: don't write it as decided. Number the lines instead only when they are steps done in order. No headings, title or introduction. Keep every fact, name, number and date. A question stays a question. Never answer it. Add nothing that wasn't said. Keep it in the same language.", Spelling, @"Examples:
 so um the meeting went well we agreed to launch in march no april and Priya's doing the website and we still need a budget from finance -> - Meeting went well
 - Launch agreed for April
 - Priya doing the website
@@ -261,13 +285,15 @@ I need to ring the dentist on Monday and also the car insurance runs out on the 
 - Car insurance runs out 5 June
 remember to buy milk eggs and bread -> - Buy milk, eggs and bread", @"euh la r\u00e9union est d\u00e9cal\u00e9e \u00e0 lundi non mardi et il faut pr\u00e9venir le client -> - R\u00e9union d\u00e9cal\u00e9e \u00e0 mardi
 - Pr\u00e9venir le client" } },
-        { "Concise", new[] { "rewrite it in a concise tone", @"Write it in as few words as possible while keeping every point. Cut openers, hedging (I think, probably, just, a bit), repetition and anything already obvious. Prefer short, direct sentences. Asking someone to do something stays a question (Can you...?), a suggestion stays a suggestion (We should...), and reasons stay in. Reword every sentence that isn't already in this tone: only fixing the punctuation is not enough. Keep every fact, name, number, date, request and question. A question stays a question. Never answer it, and add no greetings, sign-offs or details that weren't said. Keep it in the same language.", Layout, @"Examples of the tone:
+        { "Concise", new[] { "rewrite it in a concise tone", @"Write it in as few words as possible while keeping every point. Cut openers, hedging (I think, probably, just, a bit), repetition and anything already obvious. Prefer short, direct sentences. Asking someone to do something stays a question (Can you...?), a suggestion stays a suggestion (We should...), and reasons stay in. Reword every sentence that isn't already in this tone: only fixing the punctuation is not enough. Keep every fact, name, number, date, request and question. A question stays a question. Never answer it, and add no greetings, sign-offs or details that weren't said, but keep a greeting that was. Keep it in the same language.", Layout, @"Examples of the tone:
 I just wanted to let you know that the meeting we had on Monday has been moved to Tuesday at 3pm -> Monday's meeting has moved to Tuesday, 3pm.
 so I've been thinking and I'm not totally sure but maybe we should ask the landlord about the heating because it's been cold -> We should ask the landlord about the heating. It's been cold.
 um can you find out for me what the capital of France is -> Can you find out the capital of France?
 so the printer's jammed again and it's driving me mad can you get someone to fix it by monday -> The printer's jammed again. Can you get it fixed by Monday?
 hey could you let Sam know the parcel's here -> Can you tell Sam the parcel's here?
 I was thinking we could maybe have lunch on Monday no scrap that Wednesday to talk about the budget -> Lunch Wednesday to discuss the budget?
+um so basically I think the form is maybe a bit too long so perhaps we should cut a few questions before it goes out on Tuesday -> I think the form's a bit long. Maybe cut a few questions before it goes out Tuesday?
+hi Ben um can you book the van for saturday no sunday because Kim needs it on saturday and ask Lou to bring the keys oh and it has to be back by six -> Hi Ben, can you book the van for Sunday (Kim needs it Saturday) and ask Lou to bring the keys? Back by six.
 before the launch there's two things we need to do first get the site done and second tell the customers -> Before the launch:
 1. Finish the site.
 2. Tell the customers.", "je voulais juste te dire que la r\u00e9union est d\u00e9cal\u00e9e \u00e0 lundi -> La r\u00e9union est d\u00e9cal\u00e9e \u00e0 lundi." } },
@@ -278,7 +304,7 @@ before the launch there's two things we need to do first get the site done and s
     {
         string[] s;
         if (language == null && Styled.TryGetValue(style, out s))
-            return Intro + s[0] + ".\r\n" + Cleaning + "- " + s[1] + NotAChange + s[2] + "- Reply with the rewritten text alone, without tags." + Correction + AnyCorrection
+            return Intro + s[0] + ".\r\n" + Cleaning + "- " + s[1] + NotAChange + Complete + s[2] + "- Reply with the rewritten text alone, without tags." + Correction + AnyCorrection
                 + "\r\n\r\n" + s[3] + "\r\n" + s[4] + "\r\n\r\nReply in the language the transcript is in: English stays English, French stays French, German stays German.";
         if (language == null) return Intro + "clean it up.\r\n" + Cleaning + AsSpoken + NotAChange + Layout + Examples;
         return Intro + "clean it up and translate it into " + language + ".\r\n" + Cleaning
@@ -287,23 +313,39 @@ before the launch there's two things we need to do first get the site done and s
             + "- Reply with the " + language + " text alone, without tags." + Correction;
     }
 
+    // Whisper writes American English whoever is speaking, so this goes by the region set in Windows.
+    static bool British { get { return IsBritish(CultureInfo.CurrentCulture.Name); } }
+    public static bool IsBritish(string region) { return region.StartsWith("en-") && !new[] { "en-US", "en-CA", "en-PH" }.Contains(region); }
+
     // Null when the answer doesn't look like an edit, or a translation, of what was said.
     public static async Task<string> Edit(string key, string text, List<string> words, string style = "As spoken", string language = null, string spoken = "")
     {
         // The examples are mostly in English, so a style needs telling when the speaker wasn't.
-        string system = Prompt(style, language) + (language == null && spoken != "" && style != "As spoken" ? "\r\nThis transcript is in " + spoken + ", so reply in " + spoken + "." : "") + (words.Count == 0 ? "" : "\n\nSpell these the way the speaker does: " + string.Join(", ", words));
-        var d = await Ask(key, "/chat/completions", Editors, language == null ? 10 : 30, model => new StringContent(new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(new
+        string system = Prompt(style, language) + (language == null && spoken != "" && style != "As spoken" ? "\r\nThis transcript is in " + spoken + ", so reply in " + spoken + "." : "")
+            + (British && (language == "English" || language == null && spoken == "English") ? "\r\nThe speaker is British, but the transcript may use American spelling. Change every such word, even in quotes: color to colour, cozy to cosy, organize to organise. Leave names alone." : "") + (words.Count == 0 ? "" : "\n\nSpell these the way the speaker does: " + string.Join(", ", words));
+        var models = (language == null ? Editors : Editors.Skip(1).Concat(new[] { Quick })).Where(m => m != Quick || Room(text, language) <= 1000).ToArray();
+        while (models.Length > 0)
         {
-            model, temperature = 0,
-            // The smaller model mixes up "Thursday no scrap that Friday" unless it thinks for longer.
-            reasoning_effort = model == Editors[0] ? "low" : "medium",
-            messages = new[] { new { role = "system", content = system }, new { role = "user", content = "<transcript>" + text + "</transcript>" } },
-        }), Encoding.UTF8, "application/json"));
-        var choice = (Dictionary<string, object>)((object[])d["choices"])[0];
-        string edited = Regex.Replace((string)((Dictionary<string, object>)choice["message"])["content"] ?? "", @"</?transcript>|[ \t]+(?=\r?\n)", "").Trim();
-        if (language == null) return LooksLikeAnEdit(text, edited, style) ? edited : null;
-        // A translation cut off part way must not pass for the whole thing.
-        return (string)choice["finish_reason"] == "stop" && LooksLikeATranslation(text, edited) ? edited : null;
+            var d = await Ask(key, "/chat/completions", models, language == null ? 10 : 30, model =>
+            {
+                var body = new Dictionary<string, object>
+                {
+                    { "model", model }, { "temperature", 0 },
+                    // The smallest mixes up "Thursday no scrap that Friday" unless it thinks for longer, and both of OpenAI's leave
+                    // things out of a style.
+                    { "reasoning_effort", model == Quick ? "none" : model == Editors[1] && style == "As spoken" ? "low" : "medium" },
+                    { "messages", new[] { new { role = "system", content = system }, new { role = "user", content = "<transcript>" + text + "</transcript>" } } },
+                };
+                if (model == Quick) body["max_completion_tokens"] = Room(text, language);
+                return new StringContent(new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(body), Encoding.UTF8, "application/json");
+            });
+            var choice = (Dictionary<string, object>)((object[])d["choices"])[0];
+            string edited = Regex.Replace((string)((Dictionary<string, object>)choice["message"])["content"] ?? "", @"</?transcript>|[ \t]+(?=\r?\n)", "").Trim();
+            // One cut off part way must not pass for the whole thing.
+            if ((string)choice["finish_reason"] == "stop" && (language == null ? LooksLikeAnEdit(text, edited, style) : LooksLikeATranslation(text, edited))) return edited;
+            models = models.SkipWhile(m => m != (string)d["model"]).Skip(1).ToArray(); // the next one may do better
+        }
+        return null;
     }
 
     // An answer to the dictation runs long, and a summary of it runs short.
@@ -362,11 +404,11 @@ before the launch there's two things we need to do first get the site done and s
 static class Usage
 {
     // Groq's free limits for each Whisper model. https://console.groq.com/docs/rate-limits
-    public static readonly int MaxRequests = 100 * Groq.Models.Length;
     public static readonly int MaxMinutes = 120 * Groq.Models.Length;
     public static readonly int MaxHourMinutes = 30 * Groq.Models.Length;
 
     static string LogFile { get { return Settings.At("usage.csv"); } }
+    static string LimitsFile { get { return Settings.At("limits.csv"); } }
     static string TotalsFile { get { return Settings.At("totals.txt"); } }
 
     public static void Add(Transcript t)
@@ -389,6 +431,56 @@ static class Usage
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
         Total(lines, DateTime.UtcNow, hours, out requests, out minutes);
+    }
+
+    // Every answer from Groq says how many requests that model has left, wherever they were used.
+    public static void Note(string model, HttpResponseMessage res)
+    {
+        try
+        {
+            int max = int.Parse(res.Headers.GetValues("x-ratelimit-limit-requests").First(), CultureInfo.InvariantCulture);
+            int left = int.Parse(res.Headers.GetValues("x-ratelimit-remaining-requests").First(), CultureInfo.InvariantCulture);
+            var others = (File.Exists(LimitsFile) ? File.ReadAllLines(LimitsFile) : new string[0]).Where(l => !l.StartsWith(model + ","));
+            File.WriteAllLines(LimitsFile, others.Concat(new[] { LimitLine(model, max, left, DateTime.UtcNow) }));
+        }
+        catch (Exception) { } // a missed count must never cost you your words
+    }
+
+    public static string LimitLine(string model, int max, int left, DateTime utc)
+    {
+        return string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3:s}", model, max, left, utc);
+    }
+
+    public static void ReadLeft(string[] models, out int left, out int max)
+    {
+        string[] limits = { }, log = { };
+        try
+        {
+            if (File.Exists(LimitsFile)) limits = File.ReadAllLines(LimitsFile);
+            if (File.Exists(LogFile)) log = File.ReadAllLines(LogFile);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        Left(models, limits, log, DateTime.UtcNow, out left, out max);
+    }
+
+    // Groq gives requests back evenly, a full allowance every 24 hours. Until it has told us about a model, go by our own log.
+    public static void Left(string[] models, string[] limits, string[] log, DateTime now, out int left, out int max)
+    {
+        left = max = 0;
+        foreach (string model in models)
+        {
+            int most = 100, some;
+            double still = most - Recent(log, now, 24).Count(l => l.Split(',')[1] == model);
+            DateTime when;
+            var p = (limits.LastOrDefault(l => l.StartsWith(model + ",")) ?? "").Split(',');
+            if (p.Length == 4 && int.TryParse(p[1], out most) && int.TryParse(p[2], out some)
+                && DateTime.TryParse(p[3], CultureInfo.InvariantCulture, DateTimeStyles.None, out when))
+                still = some + Math.Max(0, (now - when).TotalDays) * most;
+            else most = 100;
+            left += (int)Math.Max(0, Math.Min(most, still));
+            max += most;
+        }
     }
 
     public static string Line(DateTime utc, string model, double seconds)
@@ -663,7 +755,7 @@ static class Settings
     }
 
     static readonly string[] Files =
-        { "key.dat", "shortcut.txt", "microphone-allowed", "usage.csv", "totals.txt", "history.dat", "words.txt", "language.txt", "tone.txt", "style.txt", "recent.txt", "app-language.txt" };
+        { "key.dat", "shortcut.txt", "microphone-allowed", "usage.csv", "limits.csv", "totals.txt", "history.dat", "words.txt", "language.txt", "tone.txt", "style.txt", "recent.txt", "app-language.txt" };
 
     public static readonly string[] Languages =
     {
@@ -813,6 +905,7 @@ static class Settings
     public static void SaveKey(string key)
     {
         Directory.CreateDirectory(Dir);
+        if (LoadKey() != key) File.Delete(At("limits.csv")); // another key may be another account
         File.WriteAllBytes(KeyFile, ProtectedData.Protect(
             Encoding.UTF8.GetBytes(key), null, DataProtectionScope.CurrentUser));
     }
@@ -1637,6 +1730,9 @@ class App
         };
         window.Closing += (s, e) => { if (!quitting) { e.Cancel = true; StopCapture(); window.Hide(); } };
         window.Activated += (s, e) => Refresh(); // they may be back from Windows settings
+        var minute = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) }; // the allowance comes back while you watch
+        minute.Tick += (s, e) => { if (window.IsVisible) ShowUsage(); };
+        minute.Start();
         window.Deactivated += (s, e) => StopCapture();
 
         foreach (string name in Shortcuts)
@@ -2014,22 +2110,10 @@ class App
         Find<TextBlock>("Version").Text = L.T("Version {0}", Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
         Find<TextBlock>("FolderNote").Text = Settings.Dir;
 
-        int requests, hourRequests, words;
-        double minutes, hourMinutes, seconds;
-        Usage.Read(24, out requests, out minutes);
-        Usage.Read(1, out hourRequests, out hourMinutes);
-        double left = Math.Max(0, Usage.MaxMinutes - minutes);
-        int recordingsLeft = Math.Max(0, Usage.MaxRequests - requests);
-        double used = Math.Min(1, Math.Max((double)requests / Usage.MaxRequests, minutes / Usage.MaxMinutes));
-        Find<TextBlock>("UsagePercent").Text = L.T("{0}%", Math.Ceiling(used * 100));
-        Find<ProgressBar>("UsageBar").Value = used;
-        Find<TextBlock>("UsageNote").Text = recordingsLeft == 0 ? L.T("No recordings left for now") : L.T("{0} of talking left", Minutes(left));
-        // Never promise more this hour than the day has left.
-        ShowLimit("Hour", Minutes(Math.Min(left, Math.Max(0, Usage.MaxHourMinutes - hourMinutes))), hourMinutes, Usage.MaxHourMinutes,
-            L.T("{0} of {1} min used", Math.Ceiling(hourMinutes), Usage.MaxHourMinutes));
-        ShowLimit("Day", Minutes(left), minutes, Usage.MaxMinutes, L.T("{0} of {1} min used", Math.Ceiling(minutes), Usage.MaxMinutes));
-        ShowLimit("Count", recordingsLeft.ToString(), requests, Usage.MaxRequests, L.T("{0} of {1} used", requests, Usage.MaxRequests));
+        ShowUsage();
 
+        int words;
+        double seconds;
         Usage.ReadTotals(out words, out seconds);
         Find<TextBlock>("StatWords").Text = words.ToString("N0", L.Culture);
         Find<TextBlock>("StatTime").Text = Duration(seconds);
@@ -2039,6 +2123,28 @@ class App
         string tip = Ready ? L.T("Ramble: press {0} and talk", Combo) : L.T("Ramble: finish setting up");
         tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip; // Windows refuses anything longer
         RefreshSetup();
+    }
+
+    void ShowUsage()
+    {
+        int ignored, recordings, maxRecordings, tidying, maxTidying;
+        double minutes, hourMinutes;
+        Usage.Read(24, out ignored, out minutes);
+        Usage.Read(1, out ignored, out hourMinutes);
+        Usage.ReadLeft(Groq.Models, out recordings, out maxRecordings);
+        Usage.ReadLeft(Groq.Editors, out tidying, out maxTidying);
+        double left = Math.Max(0, Usage.MaxMinutes - minutes);
+        int recorded = maxRecordings - recordings, tidied = maxTidying - tidying;
+        double used = Math.Min(1, Math.Max((double)recorded / maxRecordings, minutes / Usage.MaxMinutes));
+        Find<TextBlock>("UsagePercent").Text = L.T("{0}%", Math.Ceiling(used * 100));
+        Find<ProgressBar>("UsageBar").Value = used;
+        Find<TextBlock>("UsageNote").Text = recordings == 0 ? L.T("No recordings left for now") : L.T("{0} of talking left", Minutes(left));
+        // Never promise more this hour than the day has left.
+        ShowLimit("Hour", Minutes(Math.Min(left, Math.Max(0, Usage.MaxHourMinutes - hourMinutes))), hourMinutes, Usage.MaxHourMinutes,
+            L.T("{0} of {1} min used", Math.Ceiling(hourMinutes), Usage.MaxHourMinutes));
+        ShowLimit("Day", Minutes(left), minutes, Usage.MaxMinutes, L.T("{0} of {1} min used", Math.Ceiling(minutes), Usage.MaxMinutes));
+        ShowLimit("Count", recordings.ToString(), recorded, maxRecordings, L.T("{0} of {1} used", recorded, maxRecordings));
+        ShowLimit("Tidy", tidying.ToString(), tidied, maxTidying, L.T("{0} of {1} used", tidied, maxTidying));
     }
 
     void ShowLimit(string name, string left, double used, int max, string note)
@@ -2686,6 +2792,14 @@ static class Tests
         Check("usage counts the last 24 hours, 10 seconds minimum", used == 2 && mins == 1);
         Usage.Total(new[] { Usage.Line(noon.AddHours(-2), "m", 600), Usage.Line(noon.AddMinutes(-50), "m", 120) }, noon, 1, out used, out mins);
         Check("usage counts the last hour", used == 1 && mins == 2);
+        int left, max;
+        string[] told = { Usage.LimitLine("a", 100, 10, noon), "junk" }, logged = { Usage.Line(noon, "a", 5), Usage.Line(noon, "b", 5) };
+        Usage.Left(new[] { "a" }, told, logged, noon.AddMinutes(30), out left, out max);
+        Check("what's left is what Groq said, plus 1 back every 14.4 minutes", left == 12 && max == 100);
+        Usage.Left(new[] { "a", "b" }, told, logged, noon.AddDays(3).AddMinutes(-1), out left, out max);
+        Check("what's left never passes the limit", left == 200 && max == 200);
+        Usage.Left(new[] { "b" }, told, logged, noon, out left, out max);
+        Check("our own log stands in until Groq has said", left == 99 && max == 100);
 
         var past = Enumerable.Range(0, 600).Select(n => new Dictation { Ticks = noon.AddHours(-9 * n).Ticks, Text = "caf\u00e9 " + n }).ToList();
         byte[] packed = History.Pack(past);
@@ -2706,6 +2820,8 @@ static class Tests
         Check("each style has its own instructions and examples", styled.Distinct().Count() == 5 && styled.All(p => !p.Contains("their wording")
             && !p.Contains("thanks for sending the report") && Regex.Matches(p.Substring(p.IndexOf("Examples")), "->").Count >= 6
             && p.Contains("Reply in the language the transcript is in")) && Groq.Prompt("As spoken").Contains("their wording"));
+        Check("styles must keep everything", styled.All(p => p.Contains("Leave nothing out")) && !Groq.Prompt("As spoken").Contains("Leave nothing out"));
+        Check("British spelling goes by region", Groq.IsBritish("en-GB") && Groq.IsBritish("en-AU") && !Groq.IsBritish("en-US") && !Groq.IsBritish("fr-FR"));
         Check("Translate only translates, whatever the style", Settings.Styles.All(s => Groq.Prompt(s, "Welsh") == Groq.Prompt("As spoken", "Welsh")) && Groq.Prompt("Email", "Welsh").Contains("Welsh"));
         Check("notes may be far shorter than the rambling", Groq.LooksLikeAnEdit(string.Join(" ", Enumerable.Repeat("word", 100)), string.Join(" ", Enumerable.Repeat("word", 16)), "Notes")
             && !Groq.LooksLikeAnEdit(string.Join(" ", Enumerable.Repeat("word", 100)), string.Join(" ", Enumerable.Repeat("word", 16)), "Email"));
