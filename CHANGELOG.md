@@ -4,10 +4,11 @@ Versions follow [Semantic Versioning](https://semver.org): fixes raise the last 
 
 ## Unreleased
 
-- Tones: My tone, Professional, Friendly and Concise. Your tone is remembered and works with every style. Change it above the bar, on Home or with Shift + Tab while you talk.
-- Styles now only set the layout. If you use Email or Message, you start on My tone, so the text stays closer to what you said. Pick Professional or Friendly for the wording they used before.
+- Tones: None, Professional, Friendly and Concise. None keeps your own way of saying it. Your tone is remembered and works with every style. Change it above the bar, on Home or with Shift + Tab while you talk.
+- Styles now only set the layout. If you use Email or Message, you start with no tone, so the text stays closer to what you said. Pick Professional or Friendly for the wording they used before.
 - Concise is now a tone. If it was your style, you now have As spoken with the Concise tone.
 - A small line under the bar shows the shortcuts while you record. You can hide it in Settings, under Shortcuts.
+- You can hide the style and tone above the bar there too. Press their shortcuts and they show for that recording.
 - Shortcuts have their own screen, opened from Settings.
 
 ## 1.6.0 - 2026-12-25

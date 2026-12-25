@@ -6,7 +6,7 @@ public enum Editing {
     static func plain(style: String, tone: String) -> Bool { style == Choices.styles[0] && tone == Choices.tones[0] }
 
     /// A language means Translate, which only translates. None means Ramble, written in the chosen style and tone.
-    public static func prompt(style: String = "As spoken", tone: String = "My tone", language: String? = nil) -> String {
+    public static func prompt(style: String = "As spoken", tone: String = "None", language: String? = nil) -> String {
         let which = language != nil ? "Translate" : plain(style: style, tone: tone) ? style : "Rewrite"
         var text = Shared.prompts.prompts[which]!.joined(separator: "\n")
         for half in [Shared.prompts.layouts[style]!, Shared.prompts.tones[tone]!] {
@@ -60,7 +60,7 @@ public enum Editing {
     }
 
     /// An answer to the dictation runs long, and a summary of it runs short.
-    public static func looksLikeAnEdit(said: String, edited: String, style: String = "As spoken", tone: String = "My tone") -> Bool {
+    public static func looksLikeAnEdit(said: String, edited: String, style: String = "As spoken", tone: String = "None") -> Bool {
         looksLikeAnEdit(said: wordCount(said), edited: wordCount(edited), style: style, tone: tone)
     }
 

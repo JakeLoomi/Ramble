@@ -50,7 +50,7 @@ Il te faut Windows 10 ou 11 en 64 bits, un micro et une clé [Groq](https://groq
 - **Mode Mot à mot :** écrit exactement ce que tu dis, sans les « euh », en anglais (Alt + Win)
 - **Mode Traduire :** parle dans une langue et écris dans une autre, parmi une trentaine (Ctrl + Alt + T)
 - **Styles :** mis en page tel quel, ou en e-mail, message, prompt IA ou notes. Appuie sur Tab en parlant pour changer
-- **Tons :** ton propre ton, ou professionnel, amical ou concis, dans tous les styles. Appuie sur Maj + Tab pour changer
+- **Tons :** aucun, qui garde ta façon de le dire, ou professionnel, amical ou concis, dans tous les styles. Appuie sur Maj + Tab pour changer
 - **Longs enregistrements :** parle jusqu'à une heure, sauvegardé toutes les 10 minutes
 - **Historique :** recopie tout ce que tu as déjà dicté
 - **Dictionnaire :** les noms et les termes écrits comme toi

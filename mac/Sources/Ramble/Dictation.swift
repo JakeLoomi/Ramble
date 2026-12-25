@@ -21,6 +21,8 @@ import RambleCore
     var tone = Choices.tones[0]
     /// The line of shortcuts under the bar.
     var showHints = true
+    /// The style and tone above the bar.
+    var labels = Labels()
     var language = Choices.defaultLanguage()
     var recent: [String] = []
     var appLanguage = "en"
@@ -109,6 +111,7 @@ import RambleCore
             return
         }
         parts = Parts()
+        labels.started()
         sent = []
         if how == .translate { useRecent(language) }
         // Only while listening, so Esc and Tab are normal the rest of the time.
@@ -283,6 +286,7 @@ import RambleCore
     private func nextChoice() {
         guard session.mode == .listening, writing != .exact else { return }
         if writing == .translate { language = Choices.next(after: language, in: recent) } else { style = Choices.next(after: style, in: Choices.styles) }
+        labels.changed()
         saveChoices()
         showChoice()
     }
@@ -290,6 +294,7 @@ import RambleCore
     /// Shift + Tab goes round the tones.
     private func nextTone() {
         guard session.mode == .listening, writing == .ramble else { return }
+        labels.changed()
         use(tone: Choices.next(after: tone, in: Choices.tones))
     }
 
@@ -297,12 +302,14 @@ import RambleCore
         guard session.mode == .listening, writing != .exact else { return }
         if writing == .translate {
             bar.offer([BarState.Choice(id: .language, heading: T("Translate into"), value: language, few: recent, all: sortedLanguages)],
-                      hint: showHints ? T("{0} language", Shortcut.tab.name) : nil)
+                      hints: showHints ? [BarState.Hint(keys: .tab, does: T("next language"))] : [])
         } else {
-            bar.offer([
+            var hints = [BarState.Hint(keys: .tab, does: T("next style"))]
+            if shiftTab != nil { hints.append(BarState.Hint(keys: .shiftTab, does: T("next tone"))) }
+            bar.offer(labels.shown ? [
                 BarState.Choice(id: .style, heading: T("Write for"), value: style, few: Choices.styles),
                 BarState.Choice(id: .tone, heading: T("Tone"), value: tone, few: Choices.tones),
-            ], hint: showHints ? T("{0} style", Shortcut.tab.name) + (shiftTab == nil ? "" : "   " + T("{0} tone", Shortcut.shiftTab.name)) : nil)
+            ] : [], hints: showHints ? hints : [])
         }
     }
 }

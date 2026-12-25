@@ -82,7 +82,7 @@ public struct Recordings: Sendable {
     }
 
     /// Recording to clean text, or nil if nothing was said. The recording is only deleted once we have its words.
-    public func write(_ file: URL, using groq: Groq, style: String = "As spoken", tone: String = "My tone", language: String = "English", words: [String] = [], usage: Usage? = nil) async throws -> Written? {
+    public func write(_ file: URL, using groq: Groq, style: String = "As spoken", tone: String = "None", language: String = "English", words: [String] = [], usage: Usage? = nil) async throws -> Written? {
         let saved = try Data(contentsOf: file)
         guard let sound = Sound(wav: saved), !sound.isSilent else { delete(file); return nil }
         let heard = try await groq.transcribe(sound.wav, words: words)

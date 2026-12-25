@@ -11,14 +11,15 @@ import SwiftUI
     }
 
     var choices: [Choice] = []
-    /// The shortcuts, in a line under the pill.
-    var hint: String?
+    /// The shortcuts and what they do, in a line under the pill.
+    struct Hint { let keys: Shortcut, does: String }
+    var hints: [Hint] = []
     /// Whose list is showing.
     var open: Choice.Kind?
     var more = false
     enum Showing: Equatable { case listening, thinking, message(String) }
     var showing = Showing.listening
-    var hintShows: Bool { showing == .listening && hint != nil }
+    var hintShows: Bool { showing == .listening && !hints.isEmpty }
     var loudness = 0.0
     var notice: String?
 }
@@ -54,9 +55,11 @@ import SwiftUI
         panel.contentView = host
     }
 
-    func offer(_ choices: [BarState.Choice], hint: String?) {
+    /// No choices hides the labels, and the list if one was open.
+    func offer(_ choices: [BarState.Choice], hints: [BarState.Hint]) {
         state.choices = choices
-        state.hint = hint
+        if choices.isEmpty { state.open = nil }
+        state.hints = hints
         fit()
     }
 
@@ -64,7 +67,7 @@ import SwiftUI
     private func fit() {
         var size = NSSize(width: 640, height: 60)
         if state.showing == .listening {
-            size.width = state.choices.count > 1 ? 310 : 250
+            size.width = state.choices.count > 1 || state.hintShows ? 310 : 250
             if !state.choices.isEmpty { size.height = state.open != nil ? 390 : 92 }
         }
         // The hint goes under the pill, so the window grows downwards for it and the pill stays put.
@@ -77,7 +80,7 @@ import SwiftUI
         state.loudness = 0
         state.notice = nil
         state.choices = []
-        state.hint = nil
+        state.hints = []
         state.open = nil
         state.more = false
         show(.listening)
@@ -162,16 +165,28 @@ struct BarView: View {
                 HStack(spacing: 4) { ForEach(state.choices) { label($0) } }
             }
             pill
-            if state.hintShows, let hint = state.hint {
-                Text(hint).font(.system(size: 11)).foregroundStyle(Color.shared("Quiet")).lineLimit(1)
-                    .padding(.horizontal, 9).frame(height: 16)
-                    .background(Color.shared("Back"), in: .capsule)
-            }
+            if state.hintShows { hintLine }
         }
         .padding(.bottom, state.hintShows ? 2 : 8) // 4 of spacing, 16 of hint and 2 make the 8 and hintRoom
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .font(.system(size: 13))
         .foregroundStyle(.white)
+    }
+
+    /// No box, so the words need a few shadows to read on white too.
+    private var hintLine: some View {
+        HStack(spacing: 12) {
+            ForEach(Array(state.hints.enumerated()), id: \.offset) { _, hint in
+                HStack(spacing: 5) {
+                    Keycaps(shortcut: hint.keys, small: true)
+                    Text(hint.does).font(.system(size: 11, weight: .semibold)).lineLimit(1).fixedSize()
+                        .shadow(color: .black, radius: 1).shadow(color: .black, radius: 1.5).shadow(color: .black, radius: 2)
+                }
+            }
+        }
+        .frame(height: 16)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(state.hints.map { "\($0.keys.spokenName) \($0.does)" }.joined(separator: ", "))
     }
 
     private var pill: some View {

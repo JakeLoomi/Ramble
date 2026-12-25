@@ -200,7 +200,7 @@
     }
   },
   "tones": {
-    "My tone": {
+    "None": {
       "toneRule": [
         "- Wording: the speaker's own. Keep their words and their level of formality: casual stays casual, formal stays formal and blunt stays blunt. Never make it politer, friendlier, stiffer or shorter, and never swap a word for a better one. Change only what the layout needs."
       ],

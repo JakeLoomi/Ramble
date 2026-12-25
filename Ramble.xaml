@@ -620,6 +620,14 @@
                 <TextBlock Style="{StaticResource Note}" Text="A small reminder under the bar"/>
               </StackPanel>
             </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <CheckBox x:Name="LabelsSwitch" Style="{StaticResource Switch}" DockPanel.Dock="Right" Margin="12,0,0,0" AutomationProperties.Name="Show style and tone while recording"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Show style and tone while recording"/>
+                <TextBlock Style="{StaticResource Note}" Text="When hidden, changing one shows them for that recording"/>
+              </StackPanel>
+            </DockPanel>
           </StackPanel></Border>
           </ScrollViewer>
         </DockPanel>

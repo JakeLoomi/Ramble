@@ -57,6 +57,7 @@ extension Dictation {
         L.code = appLanguage
         (style, tone) = Choices.saved(style: saved.string(forKey: "style"), tone: saved.string(forKey: "tone"))
         showHints = saved.object(forKey: "showHints") as? Bool ?? true
+        labels.always = saved.object(forKey: "showLabels") as? Bool ?? true
         if let l = saved.string(forKey: "language"), Choices.languages.contains(l) { language = l }
         recent = Choices.recent(used: saved.stringArray(forKey: "recent") ?? [], chosen: language)
         dictate = shortcut("dictate") ?? .dictate
@@ -71,6 +72,7 @@ extension Dictation {
         saved.set(style, forKey: "style")
         saved.set(tone, forKey: "tone")
         saved.set(showHints, forKey: "showHints")
+        saved.set(labels.always, forKey: "showLabels")
         saved.set(language, forKey: "language")
         saved.set(recent, forKey: "recent")
     }
@@ -89,6 +91,12 @@ extension Dictation {
 
     func setShowHints(_ on: Bool) {
         showHints = on
+        saveChoices()
+        showChoice()
+    }
+
+    func setShowLabels(_ on: Bool) {
+        labels.always = on
         saveChoices()
         showChoice()
     }

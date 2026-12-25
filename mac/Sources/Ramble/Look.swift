@@ -80,16 +80,18 @@ struct TextButton: View {
 
 struct Keycaps: View {
     let shortcut: Shortcut
+    /// For the line under the bar.
+    var small = false
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: small ? 3 : 4) {
             ForEach(Array(shortcut.caps.enumerated()), id: \.offset) { _, cap in
-                Text(cap).font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
-                    .padding(.horizontal, 8).frame(minWidth: 26).frame(height: 24)
-                    .background(Color.shared("Keycap"), in: .rect(cornerRadius: 6))
+                Text(cap).font(.system(size: small ? 10 : 13, weight: .semibold)).foregroundStyle(.white)
+                    .padding(.horizontal, small ? 5 : 8).frame(minWidth: small ? 18 : 26).frame(height: small ? 16 : 24)
+                    .background(Color.shared("Keycap"), in: .rect(cornerRadius: small ? 4 : 6))
             }
         }
-        .padding(.horizontal, 10).frame(height: 36)
+        .padding(.horizontal, small ? 0 : 10).frame(height: small ? 16 : 36)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(shortcut.spokenName)
     }

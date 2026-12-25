@@ -7,7 +7,7 @@
     { "name": "Notes", "note": "Brief bullet points", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.15 }
   ],
   "tones": [
-    { "name": "My tone", "note": "Keeps your own way of saying it", "longest": { "times": 1.25, "plus": 5 }, "shortest": 0.3 },
+    { "name": "None", "note": "Keeps your own way of saying it", "longest": { "times": 1.25, "plus": 5 }, "shortest": 0.3 },
     { "name": "Professional", "note": "For clients and customers", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.3 },
     { "name": "Friendly", "note": "For colleagues and friends", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.2 },
     { "name": "Concise", "note": "The same points in fewer words", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.15 }

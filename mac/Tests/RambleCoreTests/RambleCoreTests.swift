@@ -29,11 +29,11 @@ struct Examples: Decodable {
         #expect(pairs.dropFirst().allSatisfy { $0.contains("Leave nothing out") && $0.contains("- Layout: ") && $0.contains("- Wording: ") })
         #expect(Editing.prompt(style: "Email", tone: "Friendly", language: "Welsh") == Editing.prompt(language: "Welsh"))
     }
-    @Test func asSpokenInYourOwnToneOnlyTidies() {
+    @Test func asSpokenWithNoToneOnlyTidies() {
         let plain = Editing.prompt()
         #expect(plain.contains("their wording") && !plain.contains("Wording:") && !plain.contains("Leave nothing out"))
     }
-    @Test func myToneKeepsYourWordingInEveryStyle() {
+    @Test func noToneKeepsYourWordingInEveryStyle() {
         for style in Choices.styles.dropFirst() {
             let prompt = Editing.prompt(style: style)
             #expect(prompt.contains("Keep their words and their level of formality") && !prompt.contains("Reword every sentence"))
@@ -43,7 +43,7 @@ struct Examples: Decodable {
         #expect(Editing.isBritish(language: "en-GB", region: "GB") && Editing.isBritish(language: "en-US", region: "AU"))
         #expect(!Editing.isBritish(language: "en-GB", region: "US") && !Editing.isBritish(language: "fr-FR", region: "FR") && !Editing.isBritish(language: nil, region: "GB"))
         func asks(_ spoken: String, _ language: String?, _ british: Bool = true) -> Bool {
-            Editing.system(style: "Email", tone: "My tone", language: language, spoken: spoken, words: [], british: british).contains("The speaker is British")
+            Editing.system(style: "Email", tone: "None", language: language, spoken: spoken, words: [], british: british).contains("The speaker is British")
         }
         #expect(asks("English", nil) && asks("French", "English") && !asks("English", "French") && !asks("French", nil) && !asks("English", nil, false))
     }

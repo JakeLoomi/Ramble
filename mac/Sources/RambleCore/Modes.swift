@@ -3,6 +3,17 @@ import Foundation
 /// Which shortcut started this dictation: tidied in the chosen style and tone, kept word for word, or translated.
 public enum Writing: String, Sendable, CaseIterable { case ramble, exact, translate }
 
+/// Whether the style and tone show above the bar. When switched off, changing either shows them for the rest of that recording.
+public struct Labels: Sendable {
+    public var always = true
+    private var asked = false
+    public init() {}
+
+    public var shown: Bool { always || asked }
+    public mutating func started() { asked = false }
+    public mutating func changed() { asked = true }
+}
+
 /// The styles, the tones, and Translate's languages. Ported from Settings in the Windows app.
 public enum Choices {
     public static var styles: [String] { Shared.app.styles.map(\.name) }

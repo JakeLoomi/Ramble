@@ -50,7 +50,7 @@ Você precisa do Windows 10 ou 11 de 64 bits, um microfone e uma chave grátis d
 - **Modo Palavra por palavra:** digita exatamente o que você diz, sem os “ãh”, em inglês (Alt + Win)
 - **Modo Traduzir:** fale em um idioma e digite em outro, entre cerca de 30 (Ctrl + Alt + T)
 - **Estilos:** com o formato como falado, ou de e-mail, mensagem, prompt de IA ou notas. Aperte Tab enquanto fala para trocar
-- **Tons:** o seu próprio tom, ou profissional, amigável ou conciso, em qualquer estilo. Aperte Shift + Tab para trocar
+- **Tons:** nenhum, que mantém o seu jeito de dizer, ou profissional, amigável ou conciso, em qualquer estilo. Aperte Shift + Tab para trocar
 - **Gravações longas:** fale por até uma hora, salvo a cada 10 minutos
 - **Histórico:** copie qualquer coisa que já ditou
 - **Dicionário:** nomes e termos escritos do seu jeito

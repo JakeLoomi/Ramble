@@ -79,6 +79,9 @@ struct ShortcutsPage: View {
         Row(T("Show shortcuts while recording"), T("A small reminder under the bar")) {
             Switch(name: T("Show shortcuts while recording"), on: Binding(get: { dictation.showHints }, set: { dictation.setShowHints($0) }))
         }
+        Row(T("Show style and tone while recording"), T("When hidden, changing one shows them for that recording")) {
+            Switch(name: T("Show style and tone while recording"), on: Binding(get: { dictation.labels.always }, set: { dictation.setShowLabels($0) }))
+        }
     }
 
     /// Spanish, French and Portuguese write language names in lower case mid-sentence.

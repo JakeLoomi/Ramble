@@ -59,7 +59,7 @@ public struct Groq: Sendable {
 
     /// Nil when the answer doesn't look like an edit, or a translation, of what was said.
     /// A language means Translate. None means Ramble, written in the style and tone.
-    public func edit(_ text: String, words: [String] = [], style: String = "As spoken", tone: String = "My tone", language: String? = nil, spoken: String = "") async throws -> String? {
+    public func edit(_ text: String, words: [String] = [], style: String = "As spoken", tone: String = "None", language: String? = nil, spoken: String = "") async throws -> String? {
         struct Message: Codable { let role: String, content: String? }
         struct Question: Encodable { let model: String, temperature = 0, reasoning_effort: String, max_completion_tokens: Int?, messages: [Message] }
         struct Answer: Decodable {
