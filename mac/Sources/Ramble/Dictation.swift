@@ -7,7 +7,7 @@ import RambleCore
     private(set) var session = Session()
     /// How this dictation, or the last one, is being written.
     private(set) var writing = Writing.ramble
-    private(set) var lastText: String?
+    var lastText: String?
     /// Recordings waiting for another try.
     private(set) var failed = 0
 
@@ -31,7 +31,8 @@ import RambleCore
     var open = Shortcut.open
     /// Which shortcut is waiting for new keys, if any.
     var changing: String?
-    var shortcutNote: String?
+    /// What to say under a shortcut, by its name: how to change it, or what is wrong with it.
+    var shortcutNotes: [String: String] = [:]
 
     // ---- saved things, read by `reload`
     var history: [History.Entry] = []
@@ -41,6 +42,8 @@ import RambleCore
     var figures = Usage.Figures()
 
     @ObservationIgnored var openWindow: () -> Void = {}
+    /// For when there is no key, or no microphone.
+    @ObservationIgnored var openSetup: () -> Void = {}
     @ObservationIgnored var hotKeys: [UInt32?] = []
     @ObservationIgnored var monitor: Any?
     @ObservationIgnored private let recorder = Recorder()
@@ -84,7 +87,7 @@ import RambleCore
     /// The shortcuts, the menu and the bar's tick all come here. Either shortcut finishes, in the mode it started.
     func toggle(_ how: Writing = .ramble) {
         refresh()
-        guard ready || session.mode != .idle else { openWindow(); return }
+        guard ready || session.mode != .idle else { openSetup(); return }
         switch session.pressed() {
         case .start: start(how)
         case .finish: Task { await finish() }
@@ -223,7 +226,7 @@ import RambleCore
 
     /// Copies rather than pastes, as you have probably moved on.
     func retry() async {
-        guard key != nil else { openWindow(); return }
+        guard key != nil else { openSetup(); return }
         guard session.beginRetry() else { return }
         defer { session.done(); countFailed() }
         bar.thinking()

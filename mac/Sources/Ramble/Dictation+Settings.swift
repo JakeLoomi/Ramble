@@ -136,25 +136,28 @@ extension Dictation {
         do {
             try pastDictations.clear()
             history = []
+            lastText = nil
             historyProblem = nil
         } catch { historyProblem = error.localizedDescription }
     }
 
     func copy(_ text: String) { Paster.copy(text) }
 
-    func add(word: String) { save(words: Words.adding(word, to: dictionary.load())) }
+    /// False if it couldn't be saved.
+    func add(word: String) -> Bool { save(words: Words.adding(word, to: dictionary.load())) }
 
-    func remove(word: String) { save(words: dictionary.load().filter { $0 != word }) }
+    func remove(word: String) { _ = save(words: dictionary.load().filter { $0 != word }) }
 
-    /// Set when the dictionary couldn't be written.
-    private func save(words new: [String]) {
+    private func save(words new: [String]) -> Bool {
         do {
             try dictionary.save(new)
             words = new
+            return true
         } catch {
             let alert = NSAlert()
             alert.messageText = T("Your dictionary wasn't saved: {0}", error.localizedDescription)
             alert.runModal()
+            return false
         }
     }
 
@@ -176,8 +179,10 @@ extension Dictation {
             HotKeys.add(translate) { [unowned self] in toggle(.translate) },
             HotKeys.add(open) { [unowned self] in openWindow() },
         ]
-        let refused = zip(hotKeys, shortcuts).filter { $0.0 == nil }.map(\.1.keys.name)
-        shortcutNote = refused.isEmpty ? nil : T("Another app is using {0}. Pick something else", refused.joined(separator: ", "))
+        shortcutNotes = [:]
+        for (id, shortcut) in zip(hotKeys, shortcuts) where id == nil {
+            shortcutNotes[shortcut.name] = T("Another app is using {0}. Pick something else", shortcut.keys.name)
+        }
     }
 
     /// Waits for new keys in Ramble's own window, which needs no permission.
@@ -187,7 +192,7 @@ extension Dictation {
         hotKeys.forEach(HotKeys.remove) // so the current ones can be pressed again
         hotKeys = []
         changing = name
-        shortcutNote = T("Press your new shortcut, or Esc to keep the old one")
+        shortcutNotes = [name: T("Press your new shortcut, or Esc to keep the old one")]
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [unowned self] event in
             let picked = Shortcut(event)
             MainActor.assumeIsolated { take(picked) }
@@ -206,8 +211,8 @@ extension Dictation {
     private func take(_ picked: Shortcut) {
         guard let name = changing else { return }
         if picked == .escape { stopChanging(); return }
-        if !picked.isSafe { shortcutNote = T("Include Control or Command, so it doesn't get in the way of typing"); return }
-        if shortcuts.contains(where: { $0.name != name && $0.keys == picked }) { shortcutNote = T("That overlaps another Ramble shortcut. Pick something else"); return }
+        if !picked.isSafe { shortcutNotes[name] = T("Include Control or Command, so it doesn't get in the way of typing"); return }
+        if shortcuts.contains(where: { $0.name != name && $0.keys == picked }) { shortcutNotes[name] = T("That overlaps another Ramble shortcut. Pick something else"); return }
         switch name {
         case "dictate": dictate = picked
         case "exact": exact = picked

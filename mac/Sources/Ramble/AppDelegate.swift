@@ -3,11 +3,19 @@ import SwiftUI
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let dictation = Dictation()
+    private let place = Place()
     private let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private lazy var window: NSWindow = {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(dictation: dictation)))
+        let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: true)
+        let content = NSHostingView(rootView: MainView(dictation: dictation, place: place))
+        content.sizingOptions = [] // the window decides
+        window.contentView = content
         window.title = "Ramble"
-        window.styleMask = [.titled, .closable, .miniaturizable]
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.backgroundColor = NSColor(.shared("Back"))
+        window.titlebarAppearsTransparent = true
+        window.minSize = NSSize(width: 780, height: 540)
+        window.setFrame(NSRect(x: 0, y: 0, width: 940, height: min(680, NSScreen.main?.visibleFrame.height ?? 680)), display: false)
         window.isReleasedWhenClosed = false
         window.center()
         return window
@@ -27,7 +35,11 @@ import SwiftUI
         NSApp.mainMenu = Self.mainMenu()
 
         dictation.openWindow = { [unowned self] in open() }
-        if !dictation.ready { open() }
+        dictation.openSetup = { [unowned self] in
+            if place.step == nil { place.setUp(dictation.microphone == .authorized ? 1 : 0) }
+            open()
+        }
+        if !dictation.ready { dictation.openSetup() }
     }
 
     func applicationWillTerminate(_ notification: Notification) { dictation.quitting() }
@@ -40,6 +52,7 @@ import SwiftUI
 
     @objc private func open() {
         dictation.refresh()
+        dictation.reload()
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }

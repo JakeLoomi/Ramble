@@ -1,14 +1,6 @@
 import RambleCore
 import SwiftUI
 
-extension Color {
-    /// By its name in shared/app.json.
-    static func shared(_ name: String) -> Color {
-        let number = Int(Shared.app.colours[name]!.dropFirst(), radix: 16)!
-        return Color(red: Double(number >> 16) / 255, green: Double(number >> 8 & 255) / 255, blue: Double(number & 255) / 255)
-    }
-}
-
 @MainActor @Observable final class BarState {
     /// The style or language label above the pill, and the list it opens.
     struct Choice: Equatable {
@@ -49,7 +41,7 @@ extension Color {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        panel.hasShadow = false // the pill draws its own
+        panel.hasShadow = false
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
         let host = Host(rootView: BarView(state: state, cancel: cancel, finish: finish, chosen: chosen) { [weak self] in self?.fit() })
@@ -113,10 +105,13 @@ extension Color {
         // Only click-through when there is nothing to click.
         panel.ignoresMouseEvents = showing != .listening
         if !panel.isVisible, let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? .main {
-            foot = NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.minY + 12)
+            foot = NSPoint(x: screen.visibleFrame.midX, y: screen.visibleFrame.minY + 16) // and 8 of padding
         }
         fit()
+        guard !panel.isVisible else { return }
+        panel.alphaValue = 0
         panel.orderFrontRegardless()
+        NSAnimationContext.runAnimationGroup { $0.duration = 0.12; panel.animator().alphaValue = 1 }
     }
 }
 
@@ -141,11 +136,12 @@ struct BarView: View {
 
     private var pill: some View {
         content
-            .frame(height: 36)
-            .background(Color.shared("Back"), in: .capsule)
+            .frame(minWidth: 129).frame(height: 36) // as wide as while listening, or wider
+            .background { if state.showing == .thinking { Easing() } }
+            .background(Color.shared("Back"))
+            .clipShape(.capsule)
             .padding(1)
             .background(Color.shared("BarLine"), in: .capsule) // a thin edge, so it shows on dark windows
-            .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
     }
 
     private func label(_ choice: BarState.Choice) -> some View {
@@ -156,17 +152,18 @@ struct BarView: View {
         } label: {
             HStack(spacing: 7) {
                 Text(T(choice.value))
-                Image(systemName: "chevron.up").font(.system(size: 8, weight: .bold)).foregroundStyle(Color.shared("BarQuiet"))
+                Image(systemName: "chevron.up").font(.system(size: 9)).foregroundStyle(Color.shared("BarQuiet"))
             }
-            .font(.system(size: 12))
-            .padding(.horizontal, 12)
-            .frame(height: 24)
-            .background(Color.shared("Back"), in: .capsule)
+            .font(.system(size: 12, weight: .semibold))
+            .padding(.horizontal, 14)
+            .frame(height: 26)
+            .background(Color.shared("Back"), in: .rect(cornerRadius: 11))
             .padding(1)
-            .background(Color.shared("BarLine"), in: .capsule)
-            .contentShape(.capsule)
+            .background(Color.shared("BarLine"), in: .rect(cornerRadius: 12))
+            .contentShape(.rect(cornerRadius: 12))
         }
         .buttonStyle(.plain)
+        .pointerStyle(.link)
         .accessibilityLabel("\(choice.heading): \(T(choice.value))")
     }
 
@@ -176,38 +173,41 @@ struct BarView: View {
         return ScrollView {
             VStack(spacing: 0) {
                 ForEach(shown, id: \.self) { value in
-                    item(T(value), current: value == choice.value) {
+                    let current = value == choice.value
+                    item(T(value), fill: current ? .shared("Hover") : nil, ink: current ? .shared("Accent") : .white) {
                         state.open = false
                         chosen(value)
                         resize()
                     }
                 }
                 if extra {
-                    item(T("More languages"), current: false, ink: .shared("Quiet")) { state.more = true }
+                    item(T("More languages"), ink: .shared("Quiet")) { state.more = true }
                 }
             }
             .padding(4)
         }
-        .frame(width: 180, height: min(290, Double(shown.count + (extra ? 1 : 0)) * 28 + 8))
-        .background(Color.shared("Back"), in: .rect(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.shared("BarLine")))
+        .frame(minWidth: 168)
+        .fixedSize(horizontal: true, vertical: false)
+        .frame(height: min(298, Double(shown.count + (extra ? 1 : 0)) * 28 + 8))
+        .background(Color.shared("Back"), in: .rect(cornerRadius: 11))
+        .padding(1)
+        .background(Color.shared("BarLine"), in: .rect(cornerRadius: 12))
     }
 
-    private func item(_ text: String, current: Bool, ink: Color = .white, action: @escaping () -> Void) -> some View {
+    private func item(_ text: String, fill: Color? = nil, ink: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(text).foregroundStyle(current ? Color.shared("Accent") : ink)
-                .frame(maxWidth: .infinity).frame(height: 28)
-                .background(current ? Color.shared("Hover") : .clear, in: .rect(cornerRadius: 8))
-                .contentShape(.rect)
+            Text(text).fontWeight(.semibold).padding(.horizontal, 14).frame(maxWidth: .infinity).frame(height: 28)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Filled(fill: fill, ink: ink))
+        .pointerStyle(.link)
     }
 
     @ViewBuilder private var content: some View {
         switch state.showing {
         case .listening:
             HStack(spacing: 11) {
-                round("xmark", T("Cancel"), back: .shared("BarLine"), ink: .white, action: cancel)
+                Round(name: T("Cancel"), lines: [[CGPoint(x: 0, y: 0), CGPoint(x: 8, y: 8)], [CGPoint(x: 8, y: 0), CGPoint(x: 0, y: 8)]],
+                      size: CGSize(width: 8, height: 8), back: .shared("BarLine"), ink: .white, action: cancel)
                 Group {
                     if let notice = state.notice {
                         Text(notice).foregroundStyle(Color.shared("Accent")).monospacedDigit()
@@ -216,27 +216,47 @@ struct BarView: View {
                     }
                 }
                 .frame(width: 45)
-                round("checkmark", T("Finish"), back: .shared("Accent"), ink: .black, action: finish)
+                Round(name: T("Finish"), lines: [[CGPoint(x: 0, y: 4), CGPoint(x: 3.5, y: 7.5), CGPoint(x: 10, y: 0)]],
+                      size: CGSize(width: 10, height: 7.5), back: .shared("Accent"), ink: .black, action: finish)
             }
             .padding(.horizontal, 5)
         case .thinking:
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small).environment(\.colorScheme, .dark)
-                Text(T("Thinking"))
-            }
-            .padding(.horizontal, 18)
+            Text(T("Thinking")).foregroundStyle(Color.shared("Quiet")).padding(.horizontal, 20)
         case .message(let text):
             Text(text).lineLimit(1).truncationMode(.tail).padding(.horizontal, 20)
         }
     }
+}
 
-    private func round(_ symbol: String, _ name: String, back: Color, ink: Color, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 11, weight: .bold)).foregroundStyle(ink)
-                .frame(width: 26, height: 26).background(back, in: .circle).contentShape(.circle)
+/// The cross and the tick, drawn as on Windows.
+private struct Round: View {
+    let name: String, lines: [[CGPoint]], size: CGSize, back: Color, ink: Color, action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button { action() } label: {
+            Path { path in
+                for line in lines { path.addLines(line) }
+            }
+            .stroke(ink, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
+            .frame(width: size.width, height: size.height)
+            .frame(width: 26, height: 26).background(back, in: .circle).contentShape(.circle)
         }
         .buttonStyle(.plain)
+        .opacity(hovering ? 0.8 : 1)
+        .onHover { hovering = $0 }
+        .pointerStyle(.link)
         .accessibilityLabel(name)
+    }
+}
+
+/// Groq gives no progress, so this eases towards the end and waits there.
+private struct Easing: View {
+    @State private var progress = 0.0
+
+    var body: some View {
+        Color.shared("BarLine").scaleEffect(x: progress, anchor: .leading)
+            .onAppear { withAnimation(.timingCurve(0.5, 1, 0.89, 1, duration: 2.5)) { progress = 0.92 } }
     }
 }
 

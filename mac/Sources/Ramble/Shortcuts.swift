@@ -24,10 +24,13 @@ struct Shortcut: Codable, Equatable {
     /// F1 to F20 can't be typed, so they are fine alone. Anything else needs Control or Command, or it would swallow ordinary typing.
     var isSafe: Bool { modifiers & UInt32(controlKey | cmdKey) != 0 || Keys.functionKeys[Int(key)] != nil }
 
-    var name: String {
+    /// One for each keycap.
+    var caps: [String] {
         [(controlKey, "⌃"), (optionKey, "⌥"), (shiftKey, "⇧"), (cmdKey, "⌘")]
-            .filter { modifiers & UInt32($0.0) != 0 }.map(\.1).joined() + Keys.name(Int(key))
+            .filter { modifiers & UInt32($0.0) != 0 }.map(\.1) + [Keys.name(Int(key))]
     }
+
+    var name: String { caps.joined() }
 
     var spokenName: String {
         ([(controlKey, "Control"), (optionKey, "Option"), (shiftKey, "Shift"), (cmdKey, "Command")]
