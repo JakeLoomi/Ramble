@@ -49,12 +49,12 @@ public enum PasteRoute: Equatable, Sendable {
     }
 }
 
-/// Groq accepts about 13 minutes in one go, so stop at 10 and write what was said.
+/// Groq accepts about 13 minutes in one go, so stop after one part and write what was said.
 public enum TimeLimit {
-    public static let seconds = 600.0
-    static let countdown = 20.0
+    public static let seconds = Shared.app.recording.partSeconds
+    static let countdown = Shared.app.recording.countdown
 
-    /// "0:20" for the last seconds, otherwise nil.
+    /// "0:30" for the last seconds, otherwise nil.
     public static func notice(after elapsed: Double) -> String? {
         let left = seconds - elapsed
         guard left < countdown else { return nil }

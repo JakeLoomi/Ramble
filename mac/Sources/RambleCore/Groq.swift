@@ -12,10 +12,6 @@ public struct GroqError: LocalizedError, Equatable {
 
 /// Whisper turns speech into text. A language model then edits it into what you meant to say.
 public struct Groq: Sendable {
-    // Each model has its own free daily allowance, so the second in each list doubles it.
-    static let listeners = ["whisper-large-v3", "whisper-large-v3-turbo"]
-    static let editors = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
-
     let key: String, base: URL, session: URLSession
 
     public init(key: String, base: URL = Groq.defaultBase, session: URLSession = Groq.privateSession) {
@@ -38,7 +34,7 @@ public struct Groq: Sendable {
 
     public func transcribe(_ wav: Data) async throws -> Transcript {
         struct Answer: Decodable { let text: String?, language: String? }
-        let data = try await ask("audio/transcriptions", Groq.listeners, seconds: 120) { model in
+        let data = try await ask("audio/transcriptions", Shared.app.models.listen, seconds: 120) { model in
             let boundary = "ramble-" + UUID().uuidString
             var body = Data()
             // verbose_json includes the language
@@ -62,10 +58,9 @@ public struct Groq: Sendable {
             struct Choice: Decodable { let message: Message }
             let choices: [Choice]
         }
-        let data = try await ask("chat/completions", Groq.editors, seconds: 10) { model in
-            // The smaller model mixes up "Thursday no scrap that Friday" unless it thinks for longer.
-            let question = Question(model: model, reasoning_effort: model == Groq.editors[0] ? "low" : "medium", messages: [
-                Message(role: "system", content: Editing.prompt),
+        let data = try await ask("chat/completions", Shared.app.models.edit.map(\.name), seconds: 10) { model in
+            let question = Question(model: model, reasoning_effort: Shared.app.models.edit.first { $0.name == model }!.effort, messages: [
+                Message(role: "system", content: Editing.prompt()),
                 Message(role: "user", content: "<transcript>\(text)</transcript>"),
             ])
             return ("application/json", try JSONEncoder().encode(question))
@@ -74,7 +69,7 @@ public struct Groq: Sendable {
         return Editing.looksLikeAnEdit(said: text, edited: edited) ? edited : nil
     }
 
-    /// Tries each model in turn.
+    /// Tries each model in turn, as each has its own free daily allowance.
     func ask(_ path: String, _ models: [String], seconds: TimeInterval, body: (String) throws -> (type: String, data: Data)) async throws -> Data {
         var problem: GroqError?
         for model in models {

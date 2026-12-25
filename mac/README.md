@@ -20,4 +20,4 @@ You need macOS 15 or later, Xcode and a free [Groq](https://console.groq.com/key
 
 ## Where things are
 
-`RambleCore` is the logic, with tests. `Ramble` is the Mac app. The prompt and clean-up rules are copies of those in `Ramble.cs`, so change both together. A test fails if the prompt's wording drifts apart.
+`RambleCore` is the logic, with tests. `Ramble` is the Mac app. Prompts, rules, limits and colours come from [`shared`](../shared), which the Windows app reads too.

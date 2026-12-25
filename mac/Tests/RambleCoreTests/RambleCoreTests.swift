@@ -2,58 +2,28 @@ import Foundation
 import Testing
 @testable import RambleCore
 
-@Suite struct CleanerTests {
-    // The same examples as Tests in Ramble.cs.
-    @Test(arguments: [
-        ("Um, so let's meet Thursday. No, scrap that, Friday.", "So let's meet Friday."),
-        ("Let's meet Thursday, no, scrap that, Friday.", "Let's meet Friday."),
-        ("let's meet Thursday no scrap that Friday", "Let's meet Friday"),
-        ("Let's meet on Thursday, no, on Friday at the office.", "Let's meet on Friday at the office."),
-        ("Let's meet Thursday. I mean Friday.", "Let's meet Friday."),
-        ("Book a table for four people, actually no, six people at seven.", "Book a table for six people at seven."),
-        ("Send it at 2pm, wait, make that 3pm, and copy in Priya.", "Send it at 3pm, and copy in Priya."),
-        ("It costs £50, sorry, £60.", "It costs £60."),
-        ("Hi Sam. Send it to Mark. Scratch that, send it to Priya tomorrow.", "Hi Sam. Send it to Priya tomorrow."),
-        ("Let's go to Nando's, scrap that, Pizza Express.", "Let's go to Pizza Express."),
-        ("I think, uh, we should, er, go.", "I think we should go."),
-        ("We did it, um. Ahh, then we left.", "We did it. Then we left."),
-        ("I I want the the blue one.", "I want the blue one."),
-        // Things that must be left alone.
-        ("No, I actually really like Thursday.", "No, I actually really like Thursday."),
-        ("Don't forget that Friday is a holiday.", "Don't forget that Friday is a holiday."),
-        ("We should scrap that idea.", "We should scrap that idea."),
-        ("Can you make that Friday?", "Can you make that Friday?"),
-        ("Are you free Thursday? No, Friday is better.", "Are you free Thursday? No, Friday is better."),
-        ("She works in the ER. He had had enough.", "She works in the ER. He had had enough."),
-        ("I have three cats, actually they are lovely.", "I have three cats, actually they are lovely."),
-        // Emoji take two places in the text these rules count in.
-        ("🎉 Party Thursday, no, Friday 🎉", "🎉 Party Friday 🎉"),
-    ])
-    func tidies(said: String, wanted: String) { #expect(Cleaner.clean(said, language: "english") == wanted) }
+/// The same examples the Windows app is tested with, from shared/examples.json.
+struct Examples: Decodable {
+    struct Edit: Decodable, Sendable { let style: String, said: String, edited: String, believe: Bool }
+    struct Length: Decodable, Sendable { let style: String, said: Int, edited: Int, believe: Bool }
+    let clean: [[String]], wordForWord: [[String]], leftAlone: [[String]], edits: [Edit], lengths: [Length]
+    static let all: Examples = Shared.load("examples")
+}
 
-    @Test func leavesOtherLanguagesAlone() { #expect(Cleaner.clean("Er kommt um drei.", language: "german") == "Er kommt um drei.") }
+@Suite struct CleanerTests {
+    @Test(arguments: Examples.all.clean) func tidies(_ c: [String]) { #expect(Cleaner.clean(c[0], language: "english") == c[1]) }
+    @Test(arguments: Examples.all.wordForWord) func onlyDropsTheUms(_ c: [String]) { #expect(Cleaner.clean(c[0], language: "english", exact: true) == c[1]) }
+    @Test(arguments: Examples.all.leftAlone) func leavesAlone(_ c: [String]) { #expect(Cleaner.clean(c[0], language: c[1]) == c[0]) }
     @Test func copesWithNothing() { #expect(Cleaner.clean("", language: "english") == "" && Cleaner.clean("Um.", language: "english") == "") }
 }
 
 @Suite struct EditingTests {
-    let long = Array(repeating: "word", count: 100).joined(separator: " ")
-
-    @Test func acceptsAnEdit() { #expect(Editing.looksLikeAnEdit(said: "let's meet thursday no scrap that friday", edited: "Let's meet Friday")) }
-    @Test func refusesAnAnswer() {
-        #expect(!Editing.looksLikeAnEdit(said: "what is the capital of france", edited: Array(repeating: "word", count: 30).joined(separator: " ")))
-        #expect(!Editing.looksLikeAnEdit(said: "hello there", edited: ""))
-    }
-    @Test func refusesASummary() { #expect(!Editing.looksLikeAnEdit(said: long, edited: "word word word")) }
+    @Test(arguments: Examples.all.edits) func judges(_ c: Examples.Edit) { #expect(Editing.looksLikeAnEdit(said: c.said, edited: c.edited, style: c.style) == c.believe) }
+    @Test(arguments: Examples.all.lengths) func judgesLength(_ c: Examples.Length) { #expect(Editing.looksLikeAnEdit(said: c.said, edited: c.edited, style: c.style) == c.believe) }
     @Test func tidiesTheAnswer() { #expect(Editing.tidyAnswer("<transcript>One  \nTwo</transcript>\n") == "One\nTwo") }
-
-    /// Catches the Windows wording changing without this copy.
-    @Test func promptMatchesWindows() throws {
-        let source = URL(filePath: #filePath).appending(path: "../../../../Ramble.cs").standardizedFileURL
-        let windows = try String(contentsOf: source, encoding: .utf8).replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\\r\\n", with: "")
-        for line in Editing.prompt.split(separator: "\n") where line.hasPrefix("- ") || line.contains(" -> ") {
-            // The second half of this line is a separate piece there.
-            for piece in String(line).components(separatedBy: " A plain statement") { #expect(windows.contains(piece), "\(piece)") }
-        }
+    @Test func everyPromptIsComplete() {
+        let prompts = Shared.app.styles.map { Editing.prompt(style: $0.name) } + [Editing.prompt(language: "Welsh")]
+        #expect(Set(prompts).count == 7 && prompts.allSatisfy { !$0.contains("{") && !$0.contains("}") })
     }
 }
 
@@ -81,7 +51,7 @@ import Testing
         #expect(s.beginRetry() && s.pressed() == .none)
     }
     @Test func countsDown() {
-        #expect(TimeLimit.notice(after: 10) == nil && TimeLimit.notice(after: 581) == "0:19")
+        #expect(TimeLimit.notice(after: 10) == nil && TimeLimit.notice(after: 581) == "0:19" && TimeLimit.notice(after: 569) == nil)
         #expect(TimeLimit.notice(after: 700) == "0:00")
     }
 }

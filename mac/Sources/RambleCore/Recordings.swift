@@ -37,8 +37,9 @@ public struct Sound: Sendable, Equatable {
 
     /// Whisper invents words when given silence, and it would waste a free request.
     public var isSilent: Bool {
-        samples.withUnsafeBytes { raw in
-            !stride(from: 0, to: raw.count - 1, by: 2).contains { abs(Int(Int16(littleEndian: raw.loadUnaligned(fromByteOffset: $0, as: Int16.self)))) > 200 }
+        let silence = Shared.app.recording.silence
+        return samples.withUnsafeBytes { raw in
+            !stride(from: 0, to: raw.count - 1, by: 2).contains { abs(Int(Int16(littleEndian: raw.loadUnaligned(fromByteOffset: $0, as: Int16.self)))) > silence }
         }
     }
 }

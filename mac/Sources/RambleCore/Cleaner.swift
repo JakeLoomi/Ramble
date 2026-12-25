@@ -1,36 +1,32 @@
 import Foundation
 
-/// The backup editor, for when the language model can't be reached or its free limit is used up. Runs on this Mac using rules.
-/// The same rules as `Cleaner` in Ramble.cs: change both together. English only, as "er" and "um" are real words elsewhere.
+/// The backup editor, for when the language model can't be reached or its free limit is used up. Runs on this Mac using the rules in
+/// shared/rules.json. How they are applied is the same as `Cleaner` in Ramble.cs: change both together. English only, as "er" and "um" are real words elsewhere.
 public enum Cleaner {
-    // Not all-capitals, so "ER" the hospital department survives.
-    static let fillers = Pattern(#"(?:,?\s*)(?<![\w'-])(?:(?:[Uu]+[hm]+|[Ee]+r+m*|[Aa]+h+|[Hh]m+)(?![\w'-])[\s,.\u2026-]*)+"#)
-    static let stutter = Pattern(#"\b(I|a|the|and|to|we|it|in|of|so|but|my|you|he|she|they|if|on|for|with|this)(?:[,\u2026-]*\s+\1\b)+"#, .caseInsensitive)
-
-    static let sorry = #"(?:(?:no|oh|wait|sorry|actually|well|um)[\s,.]+)*"#
+    static let fillers = Pattern(rule(\.fillers))
+    static let stutter = Pattern(rule(\.stutter), .caseInsensitive)
     // Throws away what came before.
-    static let scrap = Pattern(#"(?:[,.;!?\u2026-]+\s*"# + sorry + #"|\s(?:no|oh|wait|sorry|actually)[\s,.]+"# + sorry + #")(?:scrap|scratch|strike)\s+that\b[\s,.:;-]*"#, .caseInsensitive)
+    static let scrap = Pattern(rule(\.scrap), .caseInsensitive)
     // Only a correction when it swaps like for like: a day for a day, a number for a number.
-    static let swap = Pattern(#"[\s,.;\u2026-]+"# + sorry + #"(?:no|wait|sorry|actually|I mean|or rather|make (?:that|it))[\s,.]+"#, .caseInsensitive)
-
-    static let number = #"(?:[£$€]?\d[\d,.:]*\d|[£$€]?\d)(?:\s?(?:am|pm|%))?|(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?(?:\s(?:hundred|thousand|million))?"#
+    static let swap = Pattern(rule(\.swap), .caseInsensitive)
     // For each kind of value: how the new one starts, and how the old one ends (close by, with at most two words after it).
-    static let kinds: [(now: Pattern, old: Pattern)] = [
-        #"(?:(?:next|this)\s)?(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day|today|tomorrow|tonight"#,
-        #"January|February|March|April|June|July|August|September|October|November|December"#,
-        number,
-    ].map {
-        (Pattern(#"^(?:(?:on|at|for|to|in|by|it's|the|maybe|make it|make that|let's say)\s+)*(?<v>"# + $0 + #")(?!\w)"#, .caseInsensitive),
-         Pattern(#"(?<!\w)(?<v>"# + $0 + #")(?!\w)(?<tail>(?:\s+[\w']+){0,2})$"#, .caseInsensitive))
+    static let kinds: [(now: Pattern, old: Pattern)] = Shared.rules.kinds.map {
+        (Pattern(rule(\.newValue).replacingOccurrences(of: "{kind}", with: $0), .caseInsensitive),
+         Pattern(rule(\.oldValue).replacingOccurrences(of: "{kind}", with: $0), .caseInsensitive))
+    }
+    static let named = Pattern(rule(\.named), [.caseInsensitive, .dotMatchesLineSeparators])
+
+    private static func rule(_ which: KeyPath<Shared.Rules, String>) -> String {
+        Shared.rules[keyPath: which].replacingOccurrences(of: "{sorry}", with: Shared.rules.sorry)
     }
 
-    static let named = Pattern(#"^(?<keep>.*\b(?:to|at|for|with|on|in|from|by|the|a|an|my)\s)\S.*$"#, [.caseInsensitive, .dotMatchesLineSeparators])
     static let word = Pattern(#"[\w']+"#)
     static let gaps = Pattern(#"[ \t]{2,}"#)
     static let looseMarks = Pattern(#"\s+([,.!?])"#)
     static let sentenceStart = Pattern(#"(?:^|[.!?]\s+)[a-z]"#)
 
-    public static func clean(_ text: String, language: String) -> String {
+    /// Exact keeps every word but the ums.
+    public static func clean(_ text: String, language: String, exact: Bool = false) -> String {
         guard language.lowercased().hasPrefix("en") else { return text }
         let original = text as NSString
         var text = fillers.replace(text) { m in
@@ -39,7 +35,7 @@ public enum Cleaner {
             if startsSentence { return start == 0 ? "" : " " }
             return original.substring(with: m.range).contains(".") ? ". " : " "
         }
-        text = correct(stutter.replace(text, with: "$1"))
+        if !exact { text = correct(stutter.replace(text, with: "$1")) }
         text = gaps.replace(text, with: " ").trimmingCharacters(in: .whitespacesAndNewlines)
         text = looseMarks.replace(text, with: "$1")
         let tidy = text as NSString
@@ -93,7 +89,7 @@ public enum Cleaner {
     }
 }
 
-/// A regular expression written the way Ramble.cs writes them, so the two can be compared side by side.
+/// A regular expression from shared/rules.json, which also has to work in .NET.
 struct Pattern: Sendable {
     let regex: NSRegularExpression
 

@@ -1,9 +1,12 @@
+import RambleCore
 import SwiftUI
 
 extension Color {
-    static let trail = Color(red: 1, green: 0xD0 / 255, blue: 0x2B / 255) // footpath-marker yellow, as on Windows
-    static let barBack = Color(red: 0x1D / 255, green: 0x1D / 255, blue: 0x1C / 255)
-    static let barLine = Color(red: 0x43 / 255, green: 0x43 / 255, blue: 0x42 / 255)
+    /// By its name in shared/app.json.
+    static func shared(_ name: String) -> Color {
+        let number = Int(Shared.app.colours[name]!.dropFirst(), radix: 16)!
+        return Color(red: Double(number >> 16) / 255, green: Double(number >> 8 & 255) / 255, blue: Double(number & 255) / 255)
+    }
 }
 
 @MainActor @Observable final class BarState {
@@ -90,9 +93,9 @@ struct BarView: View {
     var body: some View {
         content
             .frame(height: 36)
-            .background(Color.barBack, in: .capsule)
+            .background(Color.shared("Back"), in: .capsule)
             .padding(1)
-            .background(Color.barLine, in: .capsule) // a thin edge, so it shows on dark windows
+            .background(Color.shared("BarLine"), in: .capsule) // a thin edge, so it shows on dark windows
             .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .font(.system(size: 13))
@@ -103,16 +106,16 @@ struct BarView: View {
         switch state.showing {
         case .listening:
             HStack(spacing: 11) {
-                round("xmark", "Cancel", back: .barLine, ink: .white, action: cancel)
+                round("xmark", "Cancel", back: .shared("BarLine"), ink: .white, action: cancel)
                 Group {
                     if let notice = state.notice {
-                        Text(notice).foregroundStyle(Color.trail).monospacedDigit()
+                        Text(notice).foregroundStyle(Color.shared("Accent")).monospacedDigit()
                     } else {
                         Wave(loudness: state.loudness)
                     }
                 }
                 .frame(width: 45)
-                round("checkmark", "Finish", back: .trail, ink: .black, action: finish)
+                round("checkmark", "Finish", back: .shared("Accent"), ink: .black, action: finish)
             }
             .padding(.horizontal, 5)
         case .thinking:
