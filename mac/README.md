@@ -1,8 +1,18 @@
 # Ramble for Mac (trial)
 
-Press Control + Option + D, talk, and press it again. Tidied text is copied, and pasted for you in apps where macOS allows it. Control + Option + W keeps it word for word, and Control + Option + T translates it. Tab changes the style or language while you talk, and Control + Option + R opens Ramble. The window has your history, dictionary, limits and settings, and matches the Windows app. It isn't released yet, so you build it yourself.
+Press Control + Option + D, talk, and press it again. Tidied text is copied, and pasted for you in apps where macOS allows it. Control + Option + W keeps it word for word, and Control + Option + T translates it. Tab changes the style or language while you talk, and Control + Option + R opens Ramble. The window has your history, dictionary, limits and settings, and matches the Windows app. You need macOS 15 or later and a free [Groq](https://console.groq.com/keys) key.
 
-You need macOS 15 or later, Xcode and a free [Groq](https://console.groq.com/keys) key.
+## Install
+
+1. Download `Ramble-Mac.zip` from [Releases](https://github.com/JakeLoomi/Ramble/releases). Every release after 1.5.1 has it.
+2. Open the zip and move Ramble to Applications.
+3. Open Ramble. macOS will say it can't check it, because it isn't notarised by Apple. Choose **Done**, then go to **System Settings > Privacy & Security** and choose **Open Anyway**.
+
+To update, replace the app with the new one and do step 3 again. macOS may also ask again for the microphone, pasting and Keychain.
+
+## Build it yourself
+
+You need Xcode.
 
 ```bash
 ./build.sh && open build/Ramble.app

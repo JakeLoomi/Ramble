@@ -34,6 +34,8 @@ The app's words are in `shared/languages.json`, with the English as the key: cor
 
 ## Releasing
 
-1. Raise `AssemblyVersion` in `Ramble.cs` and add a section to `CHANGELOG.md`.
+1. Raise `AssemblyVersion` in `Ramble.cs`, which sets the version of both apps, and add a section to `CHANGELOG.md`.
 2. Merge to `main`, then tag it: `git tag v1.2.3` and `git push origin v1.2.3`.
-3. GitHub builds, tests and publishes the release with `Ramble.exe` attached.
+3. GitHub builds and tests both apps, then publishes one release with `Ramble.exe` and `Ramble-Mac.zip`. If either app fails, nothing is published. If no Mac was free, re-run the failed jobs.
+
+Always release both together. The Windows installer and Download button take `Ramble.exe` from the latest release, so one without it would break them.
