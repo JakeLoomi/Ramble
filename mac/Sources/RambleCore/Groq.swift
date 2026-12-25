@@ -58,22 +58,22 @@ public struct Groq: Sendable {
     }
 
     /// Nil when the answer doesn't look like an edit, or a translation, of what was said.
-    /// A language means Translate. None means Ramble, written in the style.
-    public func edit(_ text: String, words: [String] = [], style: String = "As spoken", language: String? = nil, spoken: String = "") async throws -> String? {
+    /// A language means Translate. None means Ramble, written in the style and tone.
+    public func edit(_ text: String, words: [String] = [], style: String = "As spoken", tone: String = "My tone", language: String? = nil, spoken: String = "") async throws -> String? {
         struct Message: Codable { let role: String, content: String? }
         struct Question: Encodable { let model: String, temperature = 0, reasoning_effort: String, max_completion_tokens: Int?, messages: [Message] }
         struct Answer: Decodable {
             struct Choice: Decodable { let message: Message, finish_reason: String? }
             let choices: [Choice]
         }
-        let system = Editing.system(style: style, language: language, spoken: spoken, words: words)
+        let system = Editing.system(style: style, tone: tone, language: language, spoken: spoken, words: words)
         var models = Editing.models(for: text, language: language)
         while !models.isEmpty {
             let trying = models
             let (data, used) = try await ask("chat/completions", trying.map(\.name), seconds: language == nil ? 10 : 30) { name in
                 let model = trying.first { $0.name == name }!
                 let question = Question(
-                    model: name, reasoning_effort: language == nil && style != Choices.styles[0] ? model.styleEffort : model.effort,
+                    model: name, reasoning_effort: language == nil && !Editing.plain(style: style, tone: tone) ? model.styleEffort : model.effort,
                     max_completion_tokens: model.mostTokens.map { _ in Editing.room(for: text, language: language) },
                     messages: [
                         Message(role: "system", content: system),
@@ -83,7 +83,7 @@ public struct Groq: Sendable {
             }
             let choice = try JSONDecoder().decode(Answer.self, from: data).choices.first
             let edited = Editing.tidyAnswer(choice?.message.content ?? "")
-            let good = language == nil ? Editing.looksLikeAnEdit(said: text, edited: edited, style: style) : Editing.looksLikeATranslation(said: text, translated: edited)
+            let good = language == nil ? Editing.looksLikeAnEdit(said: text, edited: edited, style: style, tone: tone) : Editing.looksLikeATranslation(said: text, translated: edited)
             // One cut off part way must not pass for the whole thing.
             if good && choice?.finish_reason == "stop" { return edited }
             models = Array(models.drop { $0.name != used }.dropFirst()) // the next one may do better

@@ -1,12 +1,19 @@
 import Foundation
 
-/// Which shortcut started this dictation: tidied in the chosen style, kept word for word, or translated.
+/// Which shortcut started this dictation: tidied in the chosen style and tone, kept word for word, or translated.
 public enum Writing: String, Sendable, CaseIterable { case ramble, exact, translate }
 
-/// The styles, and Translate's languages. Ported from Settings in the Windows app.
+/// The styles, the tones, and Translate's languages. Ported from Settings in the Windows app.
 public enum Choices {
     public static var styles: [String] { Shared.app.styles.map(\.name) }
+    public static var tones: [String] { Shared.app.tones.map(\.name) }
     public static var languages: [String] { Shared.app.languages }
+
+    /// What was saved, or the first of each. Concise was a style until it became a tone.
+    public static func saved(style: String?, tone: String?) -> (style: String, tone: String) {
+        let wanted = tone ?? (style == "Concise" ? style : nil)
+        return (styles.first { $0 == style } ?? styles[0], tones.first { $0 == wanted } ?? tones[0])
+    }
 
     public static func defaultLanguage(preferred: [String] = Locale.preferredLanguages) -> String {
         preferred.first?.hasPrefix("en") == false ? "English" : "Spanish"

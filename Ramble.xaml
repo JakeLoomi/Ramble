@@ -322,6 +322,11 @@
                 <TextBlock x:Name="StyleNote" Style="{StaticResource Note}" Margin="0,1,0,0" HorizontalAlignment="Right"/>
               </DockPanel>
               <WrapPanel x:Name="StyleRow"/>
+              <DockPanel Margin="0,3,4,7">
+                <TextBlock Style="{StaticResource Label}" Text="Tone" Margin="0,0,12,0"/>
+                <TextBlock x:Name="ToneNote" Style="{StaticResource Note}" Margin="0,1,0,0" HorizontalAlignment="Right"/>
+              </DockPanel>
+              <WrapPanel x:Name="ToneRow"/>
               <DockPanel Margin="0,3,4,0">
                 <ComboBox x:Name="HomeLanguageBox" DockPanel.Dock="Right" Height="32" Margin="12,0,0,0" AutomationProperties.Name="Translate into"/>
                 <TextBlock Style="{StaticResource Label}" Text="Translate into" VerticalAlignment="Center"/>
@@ -466,7 +471,8 @@
           </ScrollViewer>
         </DockPanel>
 
-        <DockPanel x:Name="SettingsPage">
+        <Grid x:Name="SettingsPage">
+        <DockPanel x:Name="SettingsList">
           <TextBlock DockPanel.Dock="Top" Text="Settings" Style="{StaticResource Title}" Margin="0,0,0,20"/>
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
           <Border Background="{StaticResource Card}" CornerRadius="16" VerticalAlignment="Top"><StackPanel>
@@ -479,26 +485,10 @@
             </DockPanel>
             <Border Style="{StaticResource Rule}"/>
             <DockPanel Style="{StaticResource Row}">
-              <Button x:Name="ShortcutButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Ramble"/>
+              <Button x:Name="OpenShortcuts" Content="Change" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" AutomationProperties.Name="Change shortcuts"/>
               <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource Label}" Text="Ramble"/>
-                <TextBlock x:Name="ShortcutNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
-              </StackPanel>
-            </DockPanel>
-            <Border Style="{StaticResource Rule}"/>
-            <DockPanel Style="{StaticResource Row}">
-              <Button x:Name="ExactKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Word for word"/>
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource Label}" Text="Word for word"/>
-                <TextBlock x:Name="ExactKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
-              </StackPanel>
-            </DockPanel>
-            <Border Style="{StaticResource Rule}"/>
-            <DockPanel Style="{StaticResource Row}">
-              <Button x:Name="TranslateKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Translate"/>
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource Label}" Text="Translate"/>
-                <TextBlock x:Name="TranslateKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock Style="{StaticResource Label}" Text="Shortcuts"/>
+                <TextBlock Style="{StaticResource Note}" Text="The keys for dictating, switching and cancelling"/>
               </StackPanel>
             </DockPanel>
             <Border Style="{StaticResource Rule}"/>
@@ -507,30 +497,6 @@
               <StackPanel VerticalAlignment="Center">
                 <TextBlock Style="{StaticResource Label}" Text="Translate into"/>
                 <TextBlock Style="{StaticResource Note}" Text="The language Translate writes in"/>
-              </StackPanel>
-            </DockPanel>
-            <Border Style="{StaticResource Rule}"/>
-            <DockPanel Style="{StaticResource Row}">
-              <Button x:Name="NextKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Next style"/>
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource Label}" Text="Next style"/>
-                <TextBlock x:Name="NextKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
-              </StackPanel>
-            </DockPanel>
-            <Border Style="{StaticResource Rule}"/>
-            <DockPanel Style="{StaticResource Row}">
-              <Button x:Name="CancelKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Cancel"/>
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource Label}" Text="Cancel"/>
-                <TextBlock x:Name="CancelKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
-              </StackPanel>
-            </DockPanel>
-            <Border Style="{StaticResource Rule}"/>
-            <DockPanel Style="{StaticResource Row}">
-              <Button x:Name="OpenKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Open Ramble"/>
-              <StackPanel VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource Label}" Text="Open Ramble"/>
-                <TextBlock x:Name="OpenKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
               </StackPanel>
             </DockPanel>
             <Border Style="{StaticResource Rule}"/>
@@ -584,6 +550,80 @@
           </StackPanel></Border>
           </ScrollViewer>
         </DockPanel>
+        <DockPanel x:Name="ShortcutsList" Visibility="Collapsed">
+          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,20">
+            <Button x:Name="ShortcutsBack" Content="Back" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+            <TextBlock Text="Shortcuts" Style="{StaticResource Title}"/>
+          </DockPanel>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+          <Border Background="{StaticResource Card}" CornerRadius="16" VerticalAlignment="Top"><StackPanel>
+            <DockPanel Style="{StaticResource Row}">
+              <Button x:Name="ShortcutButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Ramble"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Ramble"/>
+                <TextBlock x:Name="ShortcutNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <Button x:Name="ExactKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Word for word"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Word for word"/>
+                <TextBlock x:Name="ExactKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <Button x:Name="TranslateKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Translate"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Translate"/>
+                <TextBlock x:Name="TranslateKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <Button x:Name="NextKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Next style"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Next style"/>
+                <TextBlock x:Name="NextKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <Button x:Name="ToneKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Next tone"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Next tone"/>
+                <TextBlock x:Name="ToneKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <Button x:Name="CancelKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Cancel"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Cancel"/>
+                <TextBlock x:Name="CancelKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <Button x:Name="OpenKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Open Ramble"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Open Ramble"/>
+                <TextBlock x:Name="OpenKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <CheckBox x:Name="HintsSwitch" Style="{StaticResource Switch}" DockPanel.Dock="Right" Margin="12,0,0,0" AutomationProperties.Name="Show shortcuts while recording"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Show shortcuts while recording"/>
+                <TextBlock Style="{StaticResource Note}" Text="A small reminder under the bar"/>
+              </StackPanel>
+            </DockPanel>
+          </StackPanel></Border>
+          </ScrollViewer>
+        </DockPanel>
+        </Grid>
       </Grid>
     </DockPanel>
 

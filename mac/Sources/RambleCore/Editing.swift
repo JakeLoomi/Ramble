@@ -2,9 +2,16 @@ import Foundation
 
 /// What the language model is told, and whether to believe its answer. The words are in shared/prompts.json.
 public enum Editing {
-    /// A language means Translate, which only translates. None means Ramble, written in the chosen style.
-    public static func prompt(style: String = "As spoken", language: String? = nil) -> String {
-        var text = Shared.prompts.prompts[language == nil ? style : "Translate"]!.joined(separator: "\n")
+    /// The first of each only tidies, with a prompt of its own. Any other pair joins a layout to a wording.
+    static func plain(style: String, tone: String) -> Bool { style == Choices.styles[0] && tone == Choices.tones[0] }
+
+    /// A language means Translate, which only translates. None means Ramble, written in the chosen style and tone.
+    public static func prompt(style: String = "As spoken", tone: String = "My tone", language: String? = nil) -> String {
+        let which = language != nil ? "Translate" : plain(style: style, tone: tone) ? style : "Rewrite"
+        var text = Shared.prompts.prompts[which]!.joined(separator: "\n")
+        for half in [Shared.prompts.layouts[style]!, Shared.prompts.tones[tone]!] {
+            for (name, lines) in half { text = text.replacingOccurrences(of: "{\(name)}", with: lines.joined(separator: "\n")) }
+        }
         for (name, lines) in Shared.prompts.pieces { text = text.replacingOccurrences(of: "{\(name)}", with: lines.joined(separator: "\n")) }
         return language.map { text.replacingOccurrences(of: "{language}", with: $0) } ?? text
     }
@@ -19,12 +26,12 @@ public enum Editing {
         !translated.isEmpty && translated.utf16.count <= said.utf16.count * 6 + 60
     }
 
-    /// The instructions for one request. `spoken` is the language Whisper heard, which only a style needs telling about,
+    /// The instructions for one request. `spoken` is the language Whisper heard, which only a style or tone needs telling about,
     /// as its examples are mostly in English.
-    static func system(style: String, language: String?, spoken: String, words: [String], british: Bool = isBritish()) -> String {
+    static func system(style: String, tone: String, language: String?, spoken: String, words: [String], british: Bool = isBritish()) -> String {
         func piece(_ name: String) -> String { Shared.prompts.pieces[name]!.joined(separator: "\n") }
-        var text = prompt(style: style, language: language)
-        if language == nil && !spoken.isEmpty && style != Choices.styles[0] { text += "\n" + piece("spokenIn").replacingOccurrences(of: "{spoken}", with: spoken) }
+        var text = prompt(style: style, tone: tone, language: language)
+        if language == nil && !spoken.isEmpty && !plain(style: style, tone: tone) { text += "\n" + piece("spokenIn").replacingOccurrences(of: "{spoken}", with: spoken) }
         if british && (language ?? spoken).lowercased() == "english" { text += "\n" + piece("britishSpelling") }
         if !words.isEmpty { text += "\n\n" + piece("spellings").replacingOccurrences(of: "{words}", with: words.joined(separator: ", ")) }
         return text
@@ -53,13 +60,16 @@ public enum Editing {
     }
 
     /// An answer to the dictation runs long, and a summary of it runs short.
-    public static func looksLikeAnEdit(said: String, edited: String, style: String = "As spoken") -> Bool {
-        looksLikeAnEdit(said: wordCount(said), edited: wordCount(edited), style: style)
+    public static func looksLikeAnEdit(said: String, edited: String, style: String = "As spoken", tone: String = "My tone") -> Bool {
+        looksLikeAnEdit(said: wordCount(said), edited: wordCount(edited), style: style, tone: tone)
     }
 
-    static func looksLikeAnEdit(said: Int, edited: Int, style: String) -> Bool {
-        let rule = Shared.app.styles.first { $0.name == style }!
+    /// Whichever of the style and the tone allows more decides.
+    static func looksLikeAnEdit(said: Int, edited: Int, style: String, tone: String) -> Bool {
+        let rules = [Shared.app.styles.first { $0.name == style }!, Shared.app.tones.first { $0.name == tone }!]
         let before = Double(said), after = Double(edited)
-        return after > 0 && after <= before * rule.longest.times + rule.longest.plus && (before < 40 || after >= before * rule.shortest)
+        let longest = rules.map { before * $0.longest.times + $0.longest.plus }.max()!
+        let shortest = rules.map { before * $0.shortest }.min()!
+        return after > 0 && after <= longest && (before < 40 || after >= shortest)
     }
 }

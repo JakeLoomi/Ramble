@@ -29,15 +29,19 @@
     ["Er kommt um drei.", "german"]
   ],
   "edits": [
-    { "style": "As spoken", "said": "let's meet thursday no scrap that friday", "edited": "Let's meet Friday", "believe": true },
-    { "style": "Email", "said": "send me that file", "edited": "Could you please send me that file when you have a moment?", "believe": true },
-    { "style": "As spoken", "said": "hello there", "edited": "", "believe": false }
+    { "style": "As spoken", "tone": "My tone", "said": "let's meet thursday no scrap that friday", "edited": "Let's meet Friday", "believe": true },
+    { "style": "Email", "tone": "My tone", "said": "send me that file", "edited": "Could you please send me that file when you have a moment?", "believe": true },
+    { "style": "As spoken", "tone": "My tone", "said": "hello there", "edited": "", "believe": false }
   ],
   "lengths": [
-    { "style": "As spoken", "said": 6, "edited": 30, "believe": false },
-    { "style": "As spoken", "said": 100, "edited": 20, "believe": false },
-    { "style": "Notes", "said": 100, "edited": 16, "believe": true },
-    { "style": "Email", "said": 100, "edited": 16, "believe": false },
-    { "style": "Message", "said": 100, "edited": 20, "believe": true }
+    { "style": "As spoken", "tone": "My tone", "said": 6, "edited": 30, "believe": false },
+    { "style": "As spoken", "tone": "My tone", "said": 100, "edited": 20, "believe": false },
+    { "style": "Notes", "tone": "My tone", "said": 100, "edited": 16, "believe": true },
+    { "style": "Email", "tone": "My tone", "said": 100, "edited": 16, "believe": false },
+    { "style": "Message", "tone": "My tone", "said": 100, "edited": 20, "believe": true },
+    { "style": "As spoken", "tone": "Concise", "said": 100, "edited": 16, "believe": true },
+    { "style": "As spoken", "tone": "Professional", "said": 100, "edited": 20, "believe": false },
+    { "style": "As spoken", "tone": "Professional", "said": 6, "edited": 20, "believe": true },
+    { "style": "Notes", "tone": "Professional", "said": 100, "edited": 16, "believe": true }
   ]
 }

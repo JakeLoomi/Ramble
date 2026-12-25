@@ -49,11 +49,12 @@ Necesitas Windows 10 u 11 de 64 bits, un micrófono y una clave gratuita de [Gro
 - **Modo Ramble:** convierte ideas sueltas en algo ordenado (Ctrl + Win)
 - **Modo Palabra por palabra:** escribe justo lo que dices, sin los «eh», en inglés (Alt + Win)
 - **Modo Traducir:** habla en un idioma y escribe en otro, entre unos 30 (Ctrl + Alt + T)
-- **Estilos:** tal cual lo dices, o como correo, mensaje, prompt de IA, notas o algo conciso. Pulsa Tab mientras hablas para cambiar
+- **Estilos:** con el formato tal cual lo dices, o de correo, mensaje, prompt de IA o notas. Pulsa Tab mientras hablas para cambiar
+- **Tonos:** tu propio tono, o profesional, cercano o conciso, en cualquier estilo. Pulsa Mayús + Tab para cambiar
 - **Grabaciones largas:** habla hasta una hora, se guarda cada 10 minutos
 - **Historial:** copia cualquier cosa que hayas dictado
 - **Diccionario:** los nombres y términos escritos a tu manera
-- **Atajos propios:** cambia cualquiera en Ajustes
+- **Atajos propios:** cambia cualquiera en Ajustes, en Atajos
 - **Tu idioma:** la app en English, Español, Français, Deutsch o Português
 - **Controles rápidos:** Esc cancela y Ctrl + Alt + R abre Ramble
 

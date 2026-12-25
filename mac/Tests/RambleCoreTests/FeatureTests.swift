@@ -12,7 +12,17 @@ private func scratch() -> URL { FileManager.default.temporaryDirectory.appending
         #expect(Choices.used("French", recent: ["Welsh", "Spanish", "English", "French"]) == ["French", "Welsh", "Spanish", "English"])
     }
     @Test func goesRound() {
-        #expect(Choices.next(after: "Concise", in: Choices.styles) == "As spoken" && Choices.next(after: "As spoken", in: Choices.styles) == "Email")
+        #expect(Choices.next(after: "Notes", in: Choices.styles) == "As spoken" && Choices.next(after: "As spoken", in: Choices.styles) == "Email")
+    }
+    @Test func goesRoundTheTones() {
+        #expect(Choices.tones == ["My tone", "Professional", "Friendly", "Concise"] && Choices.next(after: "Concise", in: Choices.tones) == "My tone")
+    }
+    @Test func carriesOverWhatWasSaved() {
+        #expect(Choices.saved(style: nil, tone: nil) == ("As spoken", "My tone"))
+        #expect(Choices.saved(style: "Email", tone: nil) == ("Email", "My tone"))
+        #expect(Choices.saved(style: "Concise", tone: nil) == ("As spoken", "Concise"))
+        #expect(Choices.saved(style: "Notes", tone: "Friendly") == ("Notes", "Friendly"))
+        #expect(Choices.saved(style: "Shouty", tone: "Shouty") == ("As spoken", "My tone"))
     }
     @Test func keepsTheModeWithTheRecording() throws {
         let recordings = Recordings(folder: scratch())

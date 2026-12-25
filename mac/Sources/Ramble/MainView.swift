@@ -17,7 +17,9 @@ enum Page: String, CaseIterable {
 
 /// Where the window is: a page, or a step of setting up.
 @MainActor @Observable final class Place {
-    var page = Page.home
+    var page = Page.home { didSet { shortcuts = false } }
+    /// The shortcuts, on a screen of their own inside Settings.
+    var shortcuts = false
     /// How it works, the key, then trying it. Nil once set up.
     private(set) var step: Int?
     /// Setup is only open to change the key.
@@ -57,6 +59,7 @@ struct MainView: View {
         .environment(\.locale, L.locale)
         .id(dictation.appLanguage) // redraws every word when it changes
         .onChange(of: place.page) { dictation.stopChanging(); dictation.reload() }
+        .onChange(of: place.shortcuts) { dictation.stopChanging() }
         // The allowance comes back while you watch.
         .task { while (try? await Task.sleep(for: .seconds(60))) != nil { dictation.reloadFigures() } }
         .onChange(of: place.step) { dictation.stopChanging(); dictation.keyNote = nil }
@@ -71,7 +74,8 @@ struct MainView: View {
         case .history: HistoryPage(dictation: dictation)
         case .dictionary: DictionaryPage(dictation: dictation)
         case .limits: LimitsPage(figures: dictation.figures)
-        case .settings: SettingsPage(dictation: dictation, place: place)
+        case .settings:
+            if place.shortcuts { ShortcutsPage(dictation: dictation, place: place) } else { SettingsPage(dictation: dictation, place: place) }
         }
     }
 }

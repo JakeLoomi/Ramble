@@ -1,10 +1,15 @@
 {
   "styles": [
-    { "name": "As spoken", "note": "Your own words, tidied up", "longest": { "times": 1.25, "plus": 5 }, "shortest": 0.3 },
-    { "name": "Email", "note": "A clear, polite work email", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.3 },
-    { "name": "Message", "note": "Short and friendly, like a text", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.2 },
+    { "name": "As spoken", "note": "Tidied up, with no set layout", "longest": { "times": 1.25, "plus": 5 }, "shortest": 0.3 },
+    { "name": "Email", "note": "Set out like an email", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.3 },
+    { "name": "Message", "note": "One block, like a text", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.2 },
     { "name": "AI prompt", "note": "A clear instruction for an AI", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.2 },
-    { "name": "Notes", "note": "Brief bullet points", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.15 },
+    { "name": "Notes", "note": "Brief bullet points", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.15 }
+  ],
+  "tones": [
+    { "name": "My tone", "note": "Keeps your own way of saying it", "longest": { "times": 1.25, "plus": 5 }, "shortest": 0.3 },
+    { "name": "Professional", "note": "For clients and customers", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.3 },
+    { "name": "Friendly", "note": "For colleagues and friends", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.2 },
     { "name": "Concise", "note": "The same points in fewer words", "longest": { "times": 1.5, "plus": 12 }, "shortest": 0.15 }
   ],
   "languages": [

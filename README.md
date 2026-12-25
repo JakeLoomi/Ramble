@@ -62,11 +62,12 @@ The shortcuts here are for Windows. The [Mac guide](mac/README.md) has the Mac o
 - **Ramble mode:** turns messy thoughts into something structured (Ctrl + Win)
 - **Word for word mode:** types exactly what you say, minus the ums, in English (Alt + Win)
 - **Translate mode:** speak in one language and type in another, from about 30 (Ctrl + Alt + T)
-- **Styles:** write as spoken, or as an email, message, AI prompt, notes or something concise. Press Tab while talking to switch
+- **Styles:** lay it out as spoken, or as an email, message, AI prompt or notes. Press Tab while talking to switch
+- **Tones:** keep your own tone, or sound professional, friendly or concise, in any style. Press Shift + Tab to switch
 - **Long recordings:** talk for up to an hour, saved every 10 minutes
 - **History:** copy anything you've dictated before
 - **Dictionary:** get names and terms spelled your way
-- **Custom shortcuts:** change any of them in Settings
+- **Custom shortcuts:** change any of them in Settings, under Shortcuts
 - **Your language:** the app in English, Español, Français, Deutsch or Português
 - **Quick controls:** Esc cancels, and Ctrl + Alt + R opens Ramble
 

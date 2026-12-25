@@ -2,18 +2,23 @@ import RambleCore
 import SwiftUI
 
 @MainActor @Observable final class BarState {
-    /// The style or language label above the pill, and the list it opens.
-    struct Choice: Equatable {
-        var heading: String, value: String, few: [String]
+    /// A label above the pill, for the style, tone or language, and the list it opens.
+    struct Choice: Equatable, Identifiable {
+        enum Kind { case style, tone, language }
+        var id: Kind, heading: String, value: String, few: [String]
         /// What "More languages" shows, if anything.
         var all: [String]?
     }
 
-    var choice: Choice?
-    var open = false
+    var choices: [Choice] = []
+    /// The shortcuts, in a line under the pill.
+    var hint: String?
+    /// Whose list is showing.
+    var open: Choice.Kind?
     var more = false
     enum Showing: Equatable { case listening, thinking, message(String) }
     var showing = Showing.listening
+    var hintShows: Bool { showing == .listening && hint != nil }
     var loudness = 0.0
     var notice: String?
 }
@@ -35,7 +40,7 @@ import SwiftUI
         override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
     }
 
-    init(cancel: @escaping () -> Void, finish: @escaping () -> Void, chosen: @escaping (String) -> Void) {
+    init(cancel: @escaping () -> Void, finish: @escaping () -> Void, chosen: @escaping (BarState.Choice.Kind, String) -> Void) {
         panel = Panel(contentRect: NSRect(x: 0, y: 0, width: 640, height: 60), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
@@ -49,8 +54,9 @@ import SwiftUI
         panel.contentView = host
     }
 
-    func offer(_ choice: BarState.Choice) {
-        state.choice = choice
+    func offer(_ choices: [BarState.Choice], hint: String?) {
+        state.choices = choices
+        state.hint = hint
         fit()
     }
 
@@ -58,17 +64,21 @@ import SwiftUI
     private func fit() {
         var size = NSSize(width: 640, height: 60)
         if state.showing == .listening {
-            size.width = 250
-            if state.choice != nil { size.height = state.open ? 390 : 92 }
+            size.width = state.choices.count > 1 ? 310 : 250
+            if !state.choices.isEmpty { size.height = state.open != nil ? 390 : 92 }
         }
-        panel.setFrame(NSRect(x: foot.x - size.width / 2, y: foot.y, width: size.width, height: size.height), display: true)
+        // The hint goes under the pill, so the window grows downwards for it and the pill stays put.
+        let below: CGFloat = state.hintShows ? BarView.hintRoom : 0
+        size.height += below
+        panel.setFrame(NSRect(x: foot.x - size.width / 2, y: foot.y - below, width: size.width, height: size.height), display: true)
     }
 
     func listening() {
         state.loudness = 0
         state.notice = nil
-        state.choice = nil
-        state.open = false
+        state.choices = []
+        state.hint = nil
+        state.open = nil
         state.more = false
         show(.listening)
     }
@@ -117,18 +127,28 @@ import SwiftUI
 
 struct BarView: View {
     let state: BarState, cancel: () -> Void, finish: () -> Void
-    let chosen: (String) -> Void, resize: () -> Void
+    let chosen: (BarState.Choice.Kind, String) -> Void, resize: () -> Void
+    /// The pill is 24 above the edge of the screen: 8 of padding and 16 below the window. The hint takes 22 of that.
+    static let hintRoom: CGFloat = 14
 
     var body: some View {
         VStack(spacing: 4) {
             Spacer(minLength: 0)
-            if state.showing == .listening, let choice = state.choice {
-                if state.open { list(choice) }
-                label(choice)
+            if state.showing == .listening, !state.choices.isEmpty {
+                if let choice = state.choices.first(where: { $0.id == state.open }) {
+                    // ponytail: roughly above its own label, as their widths vary. Measure them if it ever looks off.
+                    list(choice).offset(x: state.choices.count == 1 ? 0 : choice.id == .style ? -50 : 50)
+                }
+                HStack(spacing: 4) { ForEach(state.choices) { label($0) } }
             }
             pill
+            if state.hintShows, let hint = state.hint {
+                Text(hint).font(.system(size: 11)).foregroundStyle(Color.shared("Quiet")).lineLimit(1)
+                    .padding(.horizontal, 9).frame(height: 16)
+                    .background(Color.shared("Back"), in: .capsule)
+            }
         }
-        .padding(.bottom, 8)
+        .padding(.bottom, state.hintShows ? 2 : 8) // 4 of spacing, 16 of hint and 2 make the 8 and hintRoom
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .font(.system(size: 13))
         .foregroundStyle(.white)
@@ -146,12 +166,12 @@ struct BarView: View {
 
     private func label(_ choice: BarState.Choice) -> some View {
         Button {
-            state.open.toggle()
+            state.open = state.open == choice.id ? nil : choice.id
             state.more = false
             resize()
         } label: {
             HStack(spacing: 7) {
-                Text(T(choice.value))
+                Text(T(choice.value)).lineLimit(1).fixedSize()
                 Image(systemName: "chevron.up").font(.system(size: 9)).foregroundStyle(Color.shared("BarQuiet"))
             }
             .font(.system(size: 12, weight: .semibold))
@@ -175,8 +195,8 @@ struct BarView: View {
                 ForEach(shown, id: \.self) { value in
                     let current = value == choice.value
                     item(T(value), fill: current ? .shared("Hover") : nil, ink: current ? .shared("Accent") : .white) {
-                        state.open = false
-                        chosen(value)
+                        state.open = nil
+                        chosen(choice.id, value)
                         resize()
                     }
                 }
