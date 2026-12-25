@@ -1,4 +1,4 @@
-# Ramble for Mac (trial)
+# Ramble for Mac
 
 Press Control + Option + D, talk, and press it again. Tidied text is copied, and pasted for you in apps where macOS allows it. Control + Option + W keeps it word for word, and Control + Option + T translates it. Tab changes the style or language while you talk, and Control + Option + R opens Ramble. The window has your history, dictionary, limits and settings, and matches the Windows app. You need macOS 15 or later and a free [Groq](https://console.groq.com/keys) key.
 

@@ -12,7 +12,7 @@ For anything large, open an issue first so we can agree on it.
 
 ## Two apps, one set of rules
 
-The Windows app is `Ramble.cs` and `Ramble.xaml`. The Mac app, still a trial, is in [`mac`](mac/README.md). Both read these files from `shared`, so a change there reaches both:
+The Windows app is `Ramble.cs` and `Ramble.xaml`. The Mac app is in [`mac`](mac/README.md). Both read these files from `shared`, so a change there reaches both:
 
 - `prompts.json`: what the language model is told, for each style and Translate
 - `rules.json`: the clean-up rules used when the model can't be reached. They must work in both .NET and Apple's regular expressions

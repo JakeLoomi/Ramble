@@ -42,7 +42,7 @@ Oder öffne selbst [`Ramble.exe`](https://github.com/JakeLoomi/Ramble/releases/l
 
 Du brauchst 64-Bit-Windows 10 oder 11, ein Mikrofon und einen kostenlosen [Groq](https://groq.com)-Schlüssel. Die Einrichtung zeigt dir, wie du ihn bekommst.
 
-**Mac (Testversion):** Lade [`Ramble-Mac.zip`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble-Mac.zip) herunter, öffne die Datei und zieh Ramble in den Ordner „Programme“. Du brauchst macOS 15 oder neuer. Das erste Öffnen und die Tastenkürzel erklärt die [Mac-Anleitung](../mac/README.md) (auf Englisch).
+**Mac:** Lade [`Ramble-Mac.zip`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble-Mac.zip) herunter, öffne die Datei und zieh Ramble in den Ordner „Programme“. Du brauchst macOS 15 oder neuer. Das erste Öffnen und die Tastenkürzel erklärt die [Mac-Anleitung](../mac/README.md) (auf Englisch).
 
 ## Funktionen
 
@@ -72,7 +72,7 @@ Je 10 Minuten einer langen Aufnahme zählen als eine. Die Seite **Limits** zeigt
 | --- | --- | --- | --- |
 | Wörter pro Woche | Ungefähr 40.000 | [5.000 am Computer](https://docs.wisprflow.ai/articles/4760791189), mit Hinweis ab 2.000 | [Nicht veröffentlicht](https://www.typeless.com/pricing), [Berichten zufolge 2.000](https://www.getvoibe.com/resources/typeless-pricing/) |
 | Unbegrenzte Wörter | Nicht im Angebot | [Ab 12 $ im Monat](https://wisprflow.ai/pricing) | [Ab 12 $ im Monat](https://www.typeless.com/pricing) |
-| Läuft auf | Windows, Mac (Testversion) | Computern und Handys | Computern und Handys |
+| Läuft auf | Windows, Mac | Computern und Handys | Computern und Handys |
 | Open Source | Ja | Nein | Nein |
 
 Die Zahl für Ramble ist unsere Schätzung: 200 Aufnahmen am Tag mit je etwa 30 Wörtern. Deine wird abweichen, und längere Aufnahmen bringen mehr. Groq zählt pro Tag, Ungenutztes wird also nicht übertragen. Preise bei jährlicher Zahlung. Stand: 25. Dezember 2026, alles kann sich ändern.

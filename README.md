@@ -45,7 +45,7 @@ Or open [`Ramble.exe`](https://github.com/JakeLoomi/Ramble/releases/latest/downl
 
 You need 64-bit Windows 10 or 11.
 
-### Mac (trial)
+### Mac
 
 Download [`Ramble-Mac.zip`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble-Mac.zip), open it and move Ramble to Applications. The first time, macOS says it can't check the app, because Apple hasn't notarised it. Choose **Done**, then **Open Anyway** in **System Settings > Privacy & Security**.
 
@@ -85,7 +85,7 @@ Every 10 minutes of a long recording counts as one. The **Limits** page shows wh
 | --- | --- | --- | --- |
 | Words a week | Roughly 40,000 | [5,000 on a computer](https://docs.wisprflow.ai/articles/4760791189), with a warning from 2,000 | [Not published](https://www.typeless.com/pricing), [reportedly 2,000](https://www.getvoibe.com/resources/typeless-pricing/) |
 | Unlimited words | Not offered | [From $12 a month](https://wisprflow.ai/pricing) | [From $12 a month](https://www.typeless.com/pricing) |
-| Works on | Windows, Mac (trial) | Computers and phones | Computers and phones |
+| Works on | Windows, Mac | Computers and phones | Computers and phones |
 | Open source | Yes | No | No |
 
 Ramble's figure is our estimate: 200 recordings a day of about 30 words each. Yours will vary, and longer recordings give you more. Groq counts by the day, so unused words don't carry over. Prices are for paying yearly. Checked on 25 December 2026, and any of this may change.
