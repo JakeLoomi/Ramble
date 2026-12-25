@@ -60,7 +60,7 @@ You need 64-bit Windows 10 or 11, a microphone and a free [Groq](https://groq.co
 | | Free with your own Groq key |
 | --- | --- |
 | Each hour | 1 hour of talking |
-| Each day | 4 hours of talking, 200 recordings |
+| Each day | 4 hours of talking, 200 recordings, 300 uses of AI tidying |
 
 Every 10 minutes of a long recording counts as one. The **Limits** page shows what's left. [Groq sets these limits](https://console.groq.com/docs/rate-limits) and may change them.
 
@@ -91,6 +91,6 @@ Fork it, make a branch and open a pull request. See [CONTRIBUTING.md](CONTRIBUTI
 
 ## Acknowledgements
 
-- [OpenAI Whisper](https://github.com/openai/whisper) and [GPT-OSS](https://github.com/openai/gpt-oss): the models that transcribe and tidy your words
+- [OpenAI Whisper](https://github.com/openai/whisper), [Qwen](https://github.com/QwenLM) and [GPT-OSS](https://github.com/openai/gpt-oss): the models that transcribe and tidy your words
 - [Groq](https://groq.com): runs them for free
 - [Geom](https://github.com/ThanosPoulakidas/Geom): the font in the logo

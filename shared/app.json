@@ -51,10 +51,12 @@
   "models": {
     "listen": ["whisper-large-v3", "whisper-large-v3-turbo"],
     "edit": [
-      { "name": "openai/gpt-oss-120b", "effort": "low" },
-      { "name": "openai/gpt-oss-20b", "effort": "medium" }
+      { "name": "qwen/qwen3.8-27b", "effort": "none", "styleEffort": "none", "mostTokens": 1000 },
+      { "name": "openai/gpt-oss-120b", "effort": "low", "styleEffort": "medium" },
+      { "name": "openai/gpt-oss-20b", "effort": "medium", "styleEffort": "medium" }
     ]
   },
+  "americanSpelling": ["US", "CA", "PH"],
   "groqLimits": {
     "requestsADay": 100,
     "minutesADay": 120,

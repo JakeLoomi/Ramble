@@ -34,7 +34,7 @@ using WinForms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ramble")]
 [assembly: AssemblyProduct("Ramble")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
 
 static class Program
 {
@@ -142,9 +142,12 @@ static class Groq
 {
     // Each model has its own free daily allowance, so the second in each list doubles it.
     public static readonly string[] Models = Shared.Texts(Shared.Part(Shared.App, "models")["listen"]);
-    static readonly string[] Editors = Shared.Each(Shared.Part(Shared.App, "models")["edit"], "name");
-    // The smaller model mixes up "Thursday no scrap that Friday" unless it thinks for longer.
-    static readonly string[] Efforts = Shared.Each(Shared.Part(Shared.App, "models")["edit"], "effort");
+
+    // "mostTokens" is for a model that Groq lets write only so many a minute. It gets the shorter dictations, and is told how
+    // long an answer to expect: otherwise Groq assumes 2,048 and refuses.
+    static readonly Dictionary<string, object>[] EditModels = Shared.Items(Shared.Part(Shared.App, "models")["edit"]);
+    public static readonly string[] Editors = EditModels.Select(m => (string)m["name"]).ToArray();
+    static int Room(string text, string language) { return (language == null ? text.Length / 2 : text.Length) + 150; }
 
     // Override to use another server that speaks the same API (also used for testing).
     static readonly string Base =
@@ -164,6 +167,7 @@ static class Groq
                 req.Content = body(model);
                 using (var res = await Http.SendAsync(req, cts.Token))
                 {
+                    Usage.Note(model, res);
                     if (res.IsSuccessStatusCode)
                     {
                         var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
@@ -174,7 +178,7 @@ static class Groq
                     error = error ?? Explain(res);
                     int code = (int)res.StatusCode;
                     // Limit reached, model retired or server trouble: the other one may still work.
-                    if (code != 429 && code != 404 && code < 500) break;
+                    if (code != 429 && code != 404 && code != 413 && code < 500) break;
                 }
             }
         }
@@ -217,23 +221,44 @@ static class Groq
         return language == null ? text : text.Replace("{language}", language);
     }
 
+    // Whisper writes American English whoever is speaking, so this goes by the region set in Windows.
+    public static bool IsBritish(string region) { return region.StartsWith("en-") && !Shared.Texts(Shared.App["americanSpelling"]).Contains(region.Substring(3)); }
+
     // Null when the answer doesn't look like an edit, or a translation, of what was said.
     public static async Task<string> Edit(string key, string text, List<string> words, string style = "As spoken", string language = null, string spoken = "")
     {
         // The examples are mostly in English, so a style needs telling when the speaker wasn't.
-        string system = Prompt(style, language) + (language == null && spoken != "" && style != "As spoken" ? "\r\n" + Piece("spokenIn").Replace("{spoken}", spoken) : "")
+        bool plain = language != null || style == "As spoken", english = "english".Equals(language ?? spoken, StringComparison.OrdinalIgnoreCase);
+        string system = Prompt(style, language) + (!plain && spoken != "" ? "\r\n" + Piece("spokenIn").Replace("{spoken}", spoken) : "")
+            + (english && IsBritish(CultureInfo.CurrentCulture.Name) ? "\r\n" + Piece("britishSpelling") : "")
             + (words.Count == 0 ? "" : "\n\n" + Piece("spellings").Replace("{words}", string.Join(", ", words)));
-        var d = await Ask(key, "/chat/completions", Editors, language == null ? 10 : 30, model => new StringContent(new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(new
+        var able = EditModels.Where(m => !m.ContainsKey("mostTokens") || Room(text, language) <= (int)m["mostTokens"]);
+        // Translate keeps the quick one for when the others have run out, as it has been tried in fewer languages.
+        if (language != null) able = able.OrderBy(m => m.ContainsKey("mostTokens"));
+        var models = able.Select(m => (string)m["name"]).ToArray();
+        while (models.Length > 0)
         {
-            model, temperature = 0,
-            reasoning_effort = Efforts[Array.IndexOf(Editors, model)],
-            messages = new[] { new { role = "system", content = system }, new { role = "user", content = "<transcript>" + text + "</transcript>" } },
-        }), Encoding.UTF8, "application/json"));
-        var choice = (Dictionary<string, object>)((object[])d["choices"])[0];
-        string edited = Regex.Replace((string)((Dictionary<string, object>)choice["message"])["content"] ?? "", @"</?transcript>|[ \t]+(?=\r?\n)", "").Trim();
-        if (language == null) return LooksLikeAnEdit(text, edited, style) ? edited : null;
-        // A translation cut off part way must not pass for the whole thing.
-        return (string)choice["finish_reason"] == "stop" && LooksLikeATranslation(text, edited) ? edited : null;
+            var d = await Ask(key, "/chat/completions", models, language == null ? 10 : 30, model =>
+            {
+                var about = EditModels.First(m => (string)m["name"] == model);
+                var body = new Dictionary<string, object>
+                {
+                    { "model", model }, { "temperature", 0 },
+                    // The smallest mixes up "Thursday no scrap that Friday" unless it thinks for longer, and both of OpenAI's leave
+                    // things out of a style.
+                    { "reasoning_effort", about[plain ? "effort" : "styleEffort"] },
+                    { "messages", new[] { new { role = "system", content = system }, new { role = "user", content = "<transcript>" + text + "</transcript>" } } },
+                };
+                if (about.ContainsKey("mostTokens")) body["max_completion_tokens"] = Room(text, language);
+                return new StringContent(new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(body), Encoding.UTF8, "application/json");
+            });
+            var choice = (Dictionary<string, object>)((object[])d["choices"])[0];
+            string edited = Regex.Replace((string)((Dictionary<string, object>)choice["message"])["content"] ?? "", @"</?transcript>|[ \t]+(?=\r?\n)", "").Trim();
+            // One cut off part way must not pass for the whole thing.
+            if ((string)choice["finish_reason"] == "stop" && (language == null ? LooksLikeAnEdit(text, edited, style) : LooksLikeATranslation(text, edited))) return edited;
+            models = models.SkipWhile(m => m != (string)d["model"]).Skip(1).ToArray(); // the next one may do better
+        }
+        return null;
     }
 
     // An answer to the dictation runs long, and a summary of it runs short.
@@ -298,11 +323,11 @@ static class Usage
 {
     // Groq's free limits for each Whisper model. https://console.groq.com/docs/rate-limits
     static readonly Dictionary<string, object> Limits = Shared.Part(Shared.App, "groqLimits");
-    public static readonly int MaxRequests = (int)Limits["requestsADay"] * Groq.Models.Length;
     public static readonly int MaxMinutes = (int)Limits["minutesADay"] * Groq.Models.Length;
     public static readonly int MaxHourMinutes = (int)Limits["minutesAnHour"] * Groq.Models.Length;
 
     static string LogFile { get { return Settings.At("usage.csv"); } }
+    static string LimitsFile { get { return Settings.At("limits.csv"); } }
     static string TotalsFile { get { return Settings.At("totals.txt"); } }
 
     public static void Add(Transcript t)
@@ -325,6 +350,56 @@ static class Usage
         catch (IOException) { }
         catch (UnauthorizedAccessException) { }
         Total(lines, DateTime.UtcNow, hours, out requests, out minutes);
+    }
+
+    // Every answer from Groq says how many requests that model has left, wherever they were used.
+    public static void Note(string model, HttpResponseMessage res)
+    {
+        try
+        {
+            int max = int.Parse(res.Headers.GetValues("x-ratelimit-limit-requests").First(), CultureInfo.InvariantCulture);
+            int left = int.Parse(res.Headers.GetValues("x-ratelimit-remaining-requests").First(), CultureInfo.InvariantCulture);
+            var others = (File.Exists(LimitsFile) ? File.ReadAllLines(LimitsFile) : new string[0]).Where(l => !l.StartsWith(model + ","));
+            File.WriteAllLines(LimitsFile, others.Concat(new[] { LimitLine(model, max, left, DateTime.UtcNow) }));
+        }
+        catch (Exception) { } // a missed count must never cost you your words
+    }
+
+    public static string LimitLine(string model, int max, int left, DateTime utc)
+    {
+        return string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3:s}", model, max, left, utc);
+    }
+
+    public static void ReadLeft(string[] models, out int left, out int max)
+    {
+        string[] limits = { }, log = { };
+        try
+        {
+            if (File.Exists(LimitsFile)) limits = File.ReadAllLines(LimitsFile);
+            if (File.Exists(LogFile)) log = File.ReadAllLines(LogFile);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        Left(models, limits, log, DateTime.UtcNow, out left, out max);
+    }
+
+    // Groq gives requests back evenly, a full allowance every 24 hours. Until it has told us about a model, go by our own log.
+    public static void Left(string[] models, string[] limits, string[] log, DateTime now, out int left, out int max)
+    {
+        left = max = 0;
+        foreach (string model in models)
+        {
+            int usual = (int)Limits["requestsADay"], most = usual, some;
+            double still = most - Recent(log, now, 24).Count(l => l.Split(',')[1] == model);
+            DateTime when;
+            var p = (limits.LastOrDefault(l => l.StartsWith(model + ",")) ?? "").Split(',');
+            if (p.Length == 4 && int.TryParse(p[1], out most) && int.TryParse(p[2], out some)
+                && DateTime.TryParse(p[3], CultureInfo.InvariantCulture, DateTimeStyles.None, out when))
+                still = some + Math.Max(0, (now - when).TotalDays) * most;
+            else most = usual;
+            left += (int)Math.Max(0, Math.Min(most, still));
+            max += most;
+        }
     }
 
     public static string Line(DateTime utc, string model, double seconds)
@@ -592,7 +667,7 @@ static class Settings
     }
 
     static readonly string[] Files =
-        { "key.dat", "shortcut.txt", "microphone-allowed", "usage.csv", "totals.txt", "history.dat", "words.txt", "language.txt", "tone.txt", "style.txt", "recent.txt", "app-language.txt" };
+        { "key.dat", "shortcut.txt", "microphone-allowed", "usage.csv", "limits.csv", "totals.txt", "history.dat", "words.txt", "language.txt", "tone.txt", "style.txt", "recent.txt", "app-language.txt" };
 
     public static readonly string[] Languages = Shared.Texts(Shared.App["languages"]);
     public static readonly string[] Styles = Shared.Each(Shared.App["styles"], "name");
@@ -732,6 +807,7 @@ static class Settings
     public static void SaveKey(string key)
     {
         Directory.CreateDirectory(Dir);
+        if (LoadKey() != key) File.Delete(At("limits.csv")); // another key may be another account
         File.WriteAllBytes(KeyFile, ProtectedData.Protect(
             Encoding.UTF8.GetBytes(key), null, DataProtectionScope.CurrentUser));
     }
@@ -1566,6 +1642,9 @@ class App
         };
         window.Closing += (s, e) => { if (!quitting) { e.Cancel = true; StopCapture(); window.Hide(); } };
         window.Activated += (s, e) => Refresh(); // they may be back from Windows settings
+        var minute = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) }; // the allowance comes back while you watch
+        minute.Tick += (s, e) => { if (window.IsVisible) ShowUsage(); };
+        minute.Start();
         window.Deactivated += (s, e) => StopCapture();
 
         foreach (string name in Shortcuts)
@@ -1943,22 +2022,10 @@ class App
         Find<TextBlock>("Version").Text = L.T("Version {0}", Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
         Find<TextBlock>("FolderNote").Text = Settings.Dir;
 
-        int requests, hourRequests, words;
-        double minutes, hourMinutes, seconds;
-        Usage.Read(24, out requests, out minutes);
-        Usage.Read(1, out hourRequests, out hourMinutes);
-        double left = Math.Max(0, Usage.MaxMinutes - minutes);
-        int recordingsLeft = Math.Max(0, Usage.MaxRequests - requests);
-        double used = Math.Min(1, Math.Max((double)requests / Usage.MaxRequests, minutes / Usage.MaxMinutes));
-        Find<TextBlock>("UsagePercent").Text = L.T("{0}%", Math.Ceiling(used * 100));
-        Find<ProgressBar>("UsageBar").Value = used;
-        Find<TextBlock>("UsageNote").Text = recordingsLeft == 0 ? L.T("No recordings left for now") : L.T("{0} of talking left", Minutes(left));
-        // Never promise more this hour than the day has left.
-        ShowLimit("Hour", Minutes(Math.Min(left, Math.Max(0, Usage.MaxHourMinutes - hourMinutes))), hourMinutes, Usage.MaxHourMinutes,
-            L.T("{0} of {1} min used", Math.Ceiling(hourMinutes), Usage.MaxHourMinutes));
-        ShowLimit("Day", Minutes(left), minutes, Usage.MaxMinutes, L.T("{0} of {1} min used", Math.Ceiling(minutes), Usage.MaxMinutes));
-        ShowLimit("Count", recordingsLeft.ToString(), requests, Usage.MaxRequests, L.T("{0} of {1} used", requests, Usage.MaxRequests));
+        ShowUsage();
 
+        int words;
+        double seconds;
         Usage.ReadTotals(out words, out seconds);
         Find<TextBlock>("StatWords").Text = words.ToString("N0", L.Culture);
         Find<TextBlock>("StatTime").Text = Duration(seconds);
@@ -1968,6 +2035,28 @@ class App
         string tip = Ready ? L.T("Ramble: press {0} and talk", Combo) : L.T("Ramble: finish setting up");
         tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip; // Windows refuses anything longer
         RefreshSetup();
+    }
+
+    void ShowUsage()
+    {
+        int ignored, recordings, maxRecordings, tidying, maxTidying;
+        double minutes, hourMinutes;
+        Usage.Read(24, out ignored, out minutes);
+        Usage.Read(1, out ignored, out hourMinutes);
+        Usage.ReadLeft(Groq.Models, out recordings, out maxRecordings);
+        Usage.ReadLeft(Groq.Editors, out tidying, out maxTidying);
+        double left = Math.Max(0, Usage.MaxMinutes - minutes);
+        int recorded = maxRecordings - recordings, tidied = maxTidying - tidying;
+        double used = Math.Min(1, Math.Max((double)recorded / maxRecordings, minutes / Usage.MaxMinutes));
+        Find<TextBlock>("UsagePercent").Text = L.T("{0}%", Math.Ceiling(used * 100));
+        Find<ProgressBar>("UsageBar").Value = used;
+        Find<TextBlock>("UsageNote").Text = recordings == 0 ? L.T("No recordings left for now") : L.T("{0} of talking left", Minutes(left));
+        // Never promise more this hour than the day has left.
+        ShowLimit("Hour", Minutes(Math.Min(left, Math.Max(0, Usage.MaxHourMinutes - hourMinutes))), hourMinutes, Usage.MaxHourMinutes,
+            L.T("{0} of {1} min used", Math.Ceiling(hourMinutes), Usage.MaxHourMinutes));
+        ShowLimit("Day", Minutes(left), minutes, Usage.MaxMinutes, L.T("{0} of {1} min used", Math.Ceiling(minutes), Usage.MaxMinutes));
+        ShowLimit("Count", recordings.ToString(), recorded, maxRecordings, L.T("{0} of {1} used", recorded, maxRecordings));
+        ShowLimit("Tidy", tidying.ToString(), tidied, maxTidying, L.T("{0} of {1} used", tidied, maxTidying));
     }
 
     void ShowLimit(string name, string left, double used, int max, string note)
@@ -2601,6 +2690,14 @@ static class Tests
         Check("usage counts the last 24 hours, 10 seconds minimum", used == 2 && mins == 1);
         Usage.Total(new[] { Usage.Line(noon.AddHours(-2), "m", 600), Usage.Line(noon.AddMinutes(-50), "m", 120) }, noon, 1, out used, out mins);
         Check("usage counts the last hour", used == 1 && mins == 2);
+        int left, max;
+        string[] told = { Usage.LimitLine("a", 100, 10, noon), "junk" }, logged = { Usage.Line(noon, "a", 5), Usage.Line(noon, "b", 5) };
+        Usage.Left(new[] { "a" }, told, logged, noon.AddMinutes(30), out left, out max);
+        Check("what's left is what Groq said, plus 1 back every 14.4 minutes", left == 12 && max == 100);
+        Usage.Left(new[] { "a", "b" }, told, logged, noon.AddDays(3).AddMinutes(-1), out left, out max);
+        Check("what's left never passes the limit", left == 200 && max == 200);
+        Usage.Left(new[] { "b" }, told, logged, noon, out left, out max);
+        Check("our own log stands in until Groq has said", left == 99 && max == 100);
 
         var past = Enumerable.Range(0, 600).Select(n => new Dictation { Ticks = noon.AddHours(-9 * n).Ticks, Text = "caf\u00e9 " + n }).ToList();
         byte[] packed = History.Pack(past);
@@ -2619,6 +2716,8 @@ static class Tests
         Check("each style has its own instructions and examples", styled.Distinct().Count() == 5 && styled.All(p => !p.Contains("their wording")
             && !p.Contains("thanks for sending the report") && Regex.Matches(p.Substring(p.IndexOf("Examples")), "->").Count >= 6
             && p.Contains("Reply in the language the transcript is in")) && Groq.Prompt("As spoken").Contains("their wording"));
+        Check("styles must keep everything", styled.All(p => p.Contains("Leave nothing out")) && !Groq.Prompt("As spoken").Contains("Leave nothing out"));
+        Check("British spelling goes by region", Groq.IsBritish("en-GB") && Groq.IsBritish("en-AU") && !Groq.IsBritish("en-US") && !Groq.IsBritish("fr-FR"));
         Check("Translate only translates, whatever the style", Settings.Styles.All(s => Groq.Prompt(s, "Welsh") == Groq.Prompt("As spoken", "Welsh")) && Groq.Prompt("Email", "Welsh").Contains("Welsh"));
         Check("a translation may be far longer or have no spaces", Groq.LooksLikeATranslation("hi", "Bonjour \u00e0 tous") && Groq.LooksLikeATranslation("let's meet on Friday", "\u661f\u671f\u4e94\u89c1"));
         Check("an empty or runaway translation is refused", !Groq.LooksLikeATranslation("hello", "") && !Groq.LooksLikeATranslation("hello", new string('a', 91)));

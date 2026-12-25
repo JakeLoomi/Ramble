@@ -2,6 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
+## 1.5.1 - 2026-12-25
+
+- Styles keep everything you said, including names, amounts and reasons, and no longer attach a reason to the wrong thing.
+- Message asks for things instead of ordering, and AI prompt no longer repeats itself.
+- British spelling when Windows is set to the UK or another region that uses it. Word for word keeps the spelling it hears.
+- About 100 more tidied dictations a day, from a third AI model that is also the most accurate on styles. If one model's answer is no good, Ramble tries the next.
+- Limits shows AI tidying as well as recordings, using Groq's own count, and updates while it is open.
+
 ## 1.5.0 - 2026-12-25
 
 - Styles replace tones: As spoken, Email, Message, AI prompt, Notes and Concise. Professional is now Email and Casual is now Message.
