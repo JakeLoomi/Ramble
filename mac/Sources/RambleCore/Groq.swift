@@ -2,6 +2,7 @@ import Foundation
 
 public struct Transcript: Sendable, Equatable {
     public var text: String, language: String
+    public var model = "", seconds = 0.0
 }
 
 public struct GroqError: LocalizedError, Equatable {
@@ -32,13 +33,16 @@ public struct Groq: Sendable {
         if response.status != 200 { throw Groq.explain(response, data) }
     }
 
-    public func transcribe(_ wav: Data) async throws -> Transcript {
+    public func transcribe(_ wav: Data, words: [String] = []) async throws -> Transcript {
         struct Answer: Decodable { let text: String?, language: String? }
-        let data = try await ask("audio/transcriptions", Shared.app.models.listen, seconds: 120) { model in
+        let spellings = Words.prompt(words)
+        let (data, used) = try await ask("audio/transcriptions", Shared.app.models.listen, seconds: 120) { model in
             let boundary = "ramble-" + UUID().uuidString
             var body = Data()
             // verbose_json includes the language
-            for (name, value) in [("model", model), ("response_format", "verbose_json"), ("temperature", "0")] {
+            var fields = [("model", model), ("response_format", "verbose_json"), ("temperature", "0")]
+            if !spellings.isEmpty { fields.append(("prompt", spellings)) }
+            for (name, value) in fields {
                 body += Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n".utf8)
             }
             body += Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"speech.wav\"\r\nContent-Type: audio/wav\r\n\r\n".utf8)
@@ -47,30 +51,36 @@ public struct Groq: Sendable {
             return ("multipart/form-data; boundary=\(boundary)", body)
         }
         let answer = try JSONDecoder().decode(Answer.self, from: data)
-        return Transcript(text: (answer.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines), language: answer.language ?? "")
+        return Transcript(text: (answer.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines), language: answer.language ?? "",
+                          model: used, seconds: Double(max(0, wav.count - 44)) / 32000)
     }
 
-    /// Nil when the answer doesn't look like an edit of what was said.
-    public func edit(_ text: String) async throws -> String? {
+    /// Nil when the answer doesn't look like an edit, or a translation, of what was said.
+    /// A language means Translate. None means Ramble, written in the style.
+    public func edit(_ text: String, words: [String] = [], style: String = "As spoken", language: String? = nil, spoken: String = "") async throws -> String? {
         struct Message: Codable { let role: String, content: String? }
         struct Question: Encodable { let model: String, temperature = 0, reasoning_effort: String, messages: [Message] }
         struct Answer: Decodable {
-            struct Choice: Decodable { let message: Message }
+            struct Choice: Decodable { let message: Message, finish_reason: String? }
             let choices: [Choice]
         }
-        let data = try await ask("chat/completions", Shared.app.models.edit.map(\.name), seconds: 10) { model in
+        let system = Editing.system(style: style, language: language, spoken: spoken, words: words)
+        let (data, _) = try await ask("chat/completions", Shared.app.models.edit.map(\.name), seconds: language == nil ? 10 : 30) { model in
             let question = Question(model: model, reasoning_effort: Shared.app.models.edit.first { $0.name == model }!.effort, messages: [
-                Message(role: "system", content: Editing.prompt()),
+                Message(role: "system", content: system),
                 Message(role: "user", content: "<transcript>\(text)</transcript>"),
             ])
             return ("application/json", try JSONEncoder().encode(question))
         }
-        let edited = Editing.tidyAnswer(try JSONDecoder().decode(Answer.self, from: data).choices.first?.message.content ?? "")
-        return Editing.looksLikeAnEdit(said: text, edited: edited) ? edited : nil
+        let choice = try JSONDecoder().decode(Answer.self, from: data).choices.first
+        let edited = Editing.tidyAnswer(choice?.message.content ?? "")
+        if language == nil { return Editing.looksLikeAnEdit(said: text, edited: edited, style: style) ? edited : nil }
+        // A translation cut off part way must not pass for the whole thing.
+        return choice?.finish_reason == "stop" && Editing.looksLikeATranslation(said: text, translated: edited) ? edited : nil
     }
 
     /// Tries each model in turn, as each has its own free daily allowance.
-    func ask(_ path: String, _ models: [String], seconds: TimeInterval, body: (String) throws -> (type: String, data: Data)) async throws -> Data {
+    func ask(_ path: String, _ models: [String], seconds: TimeInterval, body: (String) throws -> (type: String, data: Data)) async throws -> (data: Data, model: String) {
         var problem: GroqError?
         for model in models {
             var request = request(path, seconds: seconds)
@@ -79,7 +89,7 @@ public struct Groq: Sendable {
             request.setValue(type, forHTTPHeaderField: "Content-Type")
             request.httpBody = content
             let (data, response) = try await session.data(for: request)
-            if response.status == 200 { return data }
+            if response.status == 200 { return (data, model) }
             problem = problem ?? Groq.explain(response, data)
             // Limit reached, model retired or server trouble: the other one may still work.
             if response.status != 429 && response.status != 404 && response.status < 500 { break }
@@ -98,22 +108,22 @@ public struct Groq: Sendable {
             struct Problem: Decodable { let message: String }
             let error: Problem
         }
-        if response.status == 401 { return GroqError(message: "Groq rejected the API key") }
+        if response.status == 401 { return GroqError(message: T("Groq rejected the API key")) }
         if response.status == 429 {
             guard let wait = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Retry-After").flatMap(Double.init) else {
-                return GroqError(message: "Free limit reached")
+                return GroqError(message: T("Free limit reached"))
             }
-            return GroqError(message: "Free limit reached, try again in \(Int((wait / 60).rounded(.up))) min")
+            return GroqError(message: T("Free limit reached, try again in {0} min", Int((wait / 60).rounded(.up))))
         }
-        guard let answer = try? JSONDecoder().decode(Answer.self, from: data) else { return GroqError(message: "Groq error \(response.status)") }
-        return GroqError(message: "Groq says: " + answer.error.message.trimmingCharacters(in: CharacterSet(charactersIn: ".")))
+        guard let answer = try? JSONDecoder().decode(Answer.self, from: data) else { return GroqError(message: T("Groq error {0}", response.status)) }
+        return GroqError(message: T("Groq says: {0}", answer.error.message.trimmingCharacters(in: CharacterSet(charactersIn: "."))))
     }
 
     public static func friendly(_ error: Error) -> String {
         switch (error as? URLError)?.code {
-        case .timedOut: "Groq took too long to answer"
-        case .some: "Can't reach Groq. Check your internet connection"
-        case nil: error is DecodingError ? "Groq sent an answer Ramble couldn't read" : error.localizedDescription
+        case .timedOut: T("Groq took too long to answer")
+        case .some: T("Can't reach Groq. Check your internet connection")
+        case nil: error is DecodingError ? T("Groq sent an answer Ramble couldn't read") : error.localizedDescription
         }
     }
 }

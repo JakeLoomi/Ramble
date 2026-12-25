@@ -54,22 +54,22 @@ import SwiftUI
             item.isEnabled = enabled
             menu.addItem(item)
         }
-        let idle = dictation.session.mode == .idle, waiting = dictation.recordings.waiting.count
+        let idle = dictation.session.mode == .idle, waiting = dictation.waiting.count
         if dictation.session.mode == .listening {
-            add("Finish", #selector(toggle))
-            add("Cancel", #selector(cancel))
+            add(T("Finish"), #selector(toggle))
+            add(T("Cancel"), #selector(cancel))
         } else {
-            add("Start dictating (\(dictation.dictate.name))", #selector(toggle), enabled: idle)
+            add(T("Start dictating ({0})", dictation.dictate.name), #selector(toggle), enabled: idle)
         }
-        add("Copy last text", #selector(copyLast), enabled: dictation.lastText != nil)
+        add(T("Copy last text"), #selector(copyLast), enabled: dictation.lastText != nil)
         if waiting > 0 && idle {
             menu.addItem(.separator())
-            add(waiting == 1 ? "Copy text from failed recording" : "Copy text from \(waiting) failed recordings", #selector(retry))
-            add(waiting == 1 ? "Delete failed recording…" : "Delete failed recordings…", #selector(deleteWaiting))
+            add(waiting == 1 ? T("Copy text from failed recording") : T("Copy text from {0} failed recordings", waiting), #selector(retry))
+            add(waiting == 1 ? T("Delete failed recording…") : T("Delete failed recordings…"), #selector(deleteWaiting))
         }
         menu.addItem(.separator())
-        add("Open Ramble (\(dictation.open.name))", #selector(open))
-        add("Quit Ramble", #selector(quit))
+        add(T("Open Ramble ({0})", dictation.open.name), #selector(open))
+        add(T("Quit Ramble"), #selector(quit))
     }
 
     @objc private func toggle() { dictation.toggle() }
@@ -80,10 +80,10 @@ import SwiftUI
 
     @objc private func deleteWaiting() {
         let alert = NSAlert()
-        alert.messageText = "Delete failed recordings?"
-        alert.informativeText = "Ramble couldn't turn these into text. Once deleted, what you said can't be recovered."
-        alert.addButton(withTitle: "Delete").hasDestructiveAction = true
-        alert.addButton(withTitle: "Keep")
+        alert.messageText = T("Delete failed recordings?")
+        alert.informativeText = T("Ramble couldn't turn these into text. Once deleted, what you said can't be recovered.")
+        alert.addButton(withTitle: T("Delete")).hasDestructiveAction = true
+        alert.addButton(withTitle: T("Keep"))
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertFirstButtonReturn { dictation.deleteWaiting() }
     }

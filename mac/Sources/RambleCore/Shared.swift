@@ -14,7 +14,11 @@ public enum Shared {
         }
         public struct Recording: Decodable, Sendable { public let partSeconds: Double, countdown: Double, parts: Int, silence: Int }
 
-        public let styles: [Style], languages: [String], models: Models, recording: Recording, colours: [String: String]
+        public struct Language: Decodable, Sendable { public let code: String, name: String, culture: String }
+        public struct Limits: Decodable, Sendable { let requestsADay: Int, minutesADay: Int, minutesAnHour: Int, shortestSeconds: Double }
+
+        public let styles: [Style], languages: [String], appLanguages: [Language], models: Models, groqLimits: Limits
+        public let recording: Recording, colours: [String: String]
     }
 
     struct Prompts: Decodable, Sendable { let pieces: [String: [String]], prompts: [String: [String]] }

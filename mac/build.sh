@@ -16,7 +16,7 @@ cp "$(swift build "${flags[@]}" --show-bin-path)/Ramble" "$app/Contents/MacOS/"
 cp Info.plist "$app/Contents/"
 cp Resources/* ../LICENSE "$app/Contents/Resources/"
 mkdir "$app/Contents/Resources/shared"
-cp ../shared/{app,prompts,rules}.json "$app/Contents/Resources/shared/"
+cp ../shared/{app,prompts,rules,languages,languages-mac}.json "$app/Contents/Resources/shared/"
 
 # A real certificate lets macOS see that a rebuild is the same app, so permissions should last.
 # It carries your name, so set SIGN_AS=- before sharing a build if you would rather it didn't.

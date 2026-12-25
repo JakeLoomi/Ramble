@@ -50,10 +50,6 @@ struct Examples: Decodable {
         _ = s.cancelled()
         #expect(s.beginRetry() && s.pressed() == .none)
     }
-    @Test func countsDown() {
-        #expect(TimeLimit.notice(after: 10) == nil && TimeLimit.notice(after: 581) == "0:19" && TimeLimit.notice(after: 569) == nil)
-        #expect(TimeLimit.notice(after: 700) == "0:00")
-    }
 }
 
 @Suite struct PasteTests {
@@ -132,17 +128,17 @@ struct Examples: Decodable {
         Fake.asked = []
     }
 
-    func record(loud: Bool = true) throws -> URL {
-        let file = try recordings.newFile()
+    func record(_ writing: Writing = .ramble, loud: Bool = true) throws -> URL {
+        let file = try recordings.newFile(writing)
         try Sound(samples: Data(repeating: loud ? 0x20 : 0, count: 3200)).wav.write(to: file)
         return file
     }
     let heard = (200, [String: String](), #"{"text":" um so let's meet Thursday no scrap that Friday","language":"english"}"#)
-    func edited(_ text: String) -> (Int, [String: String], String) { (200, [:], #"{"choices":[{"message":{"role":"assistant","content":"\#(text)"}}]}"#) }
+    func edited(_ text: String, finish: String = "stop") -> (Int, [String: String], String) { (200, [:], #"{"choices":[{"finish_reason":"\#(finish)","message":{"role":"assistant","content":"\#(text)"}}]}"#) }
 
     @Test func tidiesARecordingAndDeletesIt() async throws {
         Fake.answers = [heard, edited("Let's meet Friday.")]
-        #expect(try await recordings.text(from: record(), using: groq) == "Let's meet Friday.")
+        #expect(try await recordings.write(record(), using: groq)?.text == "Let's meet Friday.")
         #expect(recordings.waiting.isEmpty)
         #expect(Fake.asked.map(\.path) == ["/v1/audio/transcriptions", "/v1/chat/completions"])
         #expect(Fake.asked[0].body.contains("whisper-large-v3\r\n") && Fake.asked[0].body.contains("filename=\"speech.wav\""))
@@ -151,12 +147,12 @@ struct Examples: Decodable {
 
     @Test func rulesTakeOverWhenTheEditorIsOut() async throws {
         Fake.answers = [heard, (429, [:], ""), (429, [:], "")]
-        #expect(try await recordings.text(from: record(), using: groq) == "So let's meet Friday")
+        #expect(try await recordings.write(record(), using: groq)?.text == "So let's meet Friday")
     }
 
     @Test func rulesTakeOverWhenTheEditorAnswersInstead() async throws {
         Fake.answers = [heard, edited(Array(repeating: "word", count: 60).joined(separator: " "))]
-        #expect(try await recordings.text(from: record(), using: groq) == "So let's meet Friday")
+        #expect(try await recordings.write(record(), using: groq)?.text == "So let's meet Friday")
     }
 
     @Test func triesTheSecondModel() async throws {
@@ -167,21 +163,45 @@ struct Examples: Decodable {
 
     @Test func keepsTheRecordingWhenOffline() async throws {
         let file = try record()
-        await #expect(throws: URLError.self) { try await recordings.text(from: file, using: groq) }
+        await #expect(throws: URLError.self) { try await recordings.write(file, using: groq) }
         #expect(recordings.waiting.map(\.lastPathComponent) == [file.lastPathComponent])
     }
 
-    @Test func retryKeepsWhatItGot() async throws {
-        let first = try record(), second = try record()
-        #expect(first != second)
-        Fake.answers = [heard, edited("Let's meet Friday."), (401, [:], "")]
-        let (texts, problem) = await recordings.retryAll(using: groq)
-        #expect(texts == ["Let's meet Friday."] && (problem as? GroqError)?.message == "Groq rejected the API key")
-        #expect(recordings.waiting.count == 1)
+    @Test func wordForWordNeverAsksTheEditor() async throws {
+        Fake.answers = [heard]
+        #expect(try await recordings.write(record(.exact), using: groq)?.text == "So let's meet Thursday no scrap that Friday")
+        #expect(Fake.asked.count == 1)
+    }
+
+    @Test func translates() async throws {
+        Fake.answers = [heard, edited("Quedamos el viernes.", finish: "stop")]
+        let written = try await recordings.write(record(.translate), using: groq, language: "Spanish")
+        #expect(written == Recordings.Written(text: "Quedamos el viernes."))
+        #expect(Fake.asked[1].body.contains("into Spanish"))
+    }
+
+    @Test(arguments: [("Quedamos el", "length"), (String(repeating: "palabra ", count: 80), "stop")])
+    func neverPassesOffABadTranslation(_ answer: String, _ finish: String) async throws {
+        Fake.answers = [heard, edited(answer, finish: finish)]
+        let written = try await recordings.write(record(.translate), using: groq, language: "Spanish")
+        #expect(written?.untranslated == "the answer didn't look like a translation" && written?.text == "So let's meet Friday")
+    }
+
+    @Test func saysWhenTheStyleWasMissed() async throws {
+        Fake.answers = [heard, (429, [:], ""), (429, [:], "")]
+        let written = try await recordings.write(record(), using: groq, style: "Email")
+        #expect(written?.styleless == "Free limit reached. Typed without your style")
+    }
+
+    @Test func sendsSpellingsAndTheSpokenLanguage() async throws {
+        Fake.answers = [heard, edited("Let's meet Friday.")]
+        _ = try await recordings.write(record(), using: groq, style: "Email", words: ["Priya", "Ramble"])
+        #expect(Fake.asked[0].body.contains("Glossary: Priya, Ramble."))
+        #expect(Fake.asked[1].body.contains("so reply in english") && Fake.asked[1].body.contains("Priya, Ramble"))
     }
 
     @Test func silenceIsNeverSent() async throws {
-        #expect(try await recordings.text(from: record(loud: false), using: groq) == nil)
+        #expect(try await recordings.write(record(loud: false), using: groq) == nil)
         #expect(Fake.asked.isEmpty && recordings.waiting.isEmpty)
     }
 

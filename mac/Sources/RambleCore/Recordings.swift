@@ -52,10 +52,11 @@ public struct Recordings: Sendable {
     public init(folder: URL) { self.folder = folder }
 
     /// Readable by this user only, as recordings aren't encrypted.
-    public func newFile() throws -> URL {
+    public func newFile(_ writing: Writing = .ramble) throws -> URL {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let stamp = String(format: "%013.0f", Date().timeIntervalSince1970 * 1000)
-        return folder.appending(path: "recording-\(stamp)-\(UUID().uuidString.prefix(4)).wav")
+        // The mode is in the name, so a retry after a restart still knows it.
+        return folder.appending(path: "recording-\(stamp)-\(UUID().uuidString.prefix(4)).\(writing.rawValue).wav")
     }
 
     /// Oldest first.
@@ -67,26 +68,43 @@ public struct Recordings: Sendable {
 
     public func delete(_ file: URL) { try? FileManager.default.removeItem(at: file) }
 
-    /// Recording to clean text, or nil if nothing was said. The recording is only deleted once we have its words.
-    public func text(from file: URL, using groq: Groq) async throws -> String? {
-        let saved = try Data(contentsOf: file)
-        guard let sound = Sound(wav: saved), !sound.isSilent else { delete(file); return nil }
-        let heard = try await groq.transcribe(sound.wav)
-        delete(file)
-        var text: String?
-        // Limit reached, no answer or a strange one: the rules still tidy it.
-        if Editing.wordCount(heard.text) > 2 { text = try? await groq.edit(heard.text) }
-        let clean = text ?? Cleaner.clean(heard.text, language: heard.language)
-        return clean.isEmpty ? nil : clean
+    public func writing(of file: URL) -> Writing {
+        Writing(rawValue: file.deletingPathExtension().pathExtension) ?? .ramble
     }
 
-    /// Everything that is waiting. Keeps the words it did get even if a later recording fails.
-    public func retryAll(using groq: Groq) async -> (texts: [String], problem: Error?) {
-        var texts: [String] = [], problem: Error?
-        for file in waiting {
-            do { if let text = try await text(from: file, using: groq) { texts.append(text) } }
-            catch { problem = problem ?? error }
+    /// What one recording turned into.
+    public struct Written: Sendable, Equatable {
+        public var text: String
+        /// Why it couldn't be translated. The text is then what was said: keep it, never insert it.
+        public var untranslated: String?
+        /// Why it missed its style, if it did.
+        public var styleless: String?
+    }
+
+    /// Recording to clean text, or nil if nothing was said. The recording is only deleted once we have its words.
+    public func write(_ file: URL, using groq: Groq, style: String = "As spoken", language: String = "English", words: [String] = [], usage: Usage? = nil) async throws -> Written? {
+        let saved = try Data(contentsOf: file)
+        guard let sound = Sound(wav: saved), !sound.isSilent else { delete(file); return nil }
+        let heard = try await groq.transcribe(sound.wav, words: words)
+        delete(file)
+        usage?.add(heard)
+        let how = writing(of: file)
+        var text: String?, untranslated: String?, styleless: String?
+        if how == .translate && !heard.text.isEmpty {
+            do {
+                text = try await groq.edit(heard.text, words: words, language: language)
+                if text == nil { untranslated = T("the answer didn't look like a translation") }
+            } catch { untranslated = Groq.friendly(error) }
+        } else if how == .ramble && Editing.wordCount(heard.text) > 2 {
+            var why = ""
+            // Limit reached or no answer: the rules below still tidy it.
+            do { text = try await groq.edit(heard.text, words: words, style: style, spoken: heard.language) }
+            catch { why = Groq.friendly(error) + ". " }
+            if text == nil && style != Choices.styles[0] { styleless = why + T("Typed without your style") }
         }
-        return (texts, problem)
+        let clean = text ?? Cleaner.clean(heard.text, language: heard.language, exact: how == .exact)
+        if clean.isEmpty { return nil }
+        usage?.addTotals(words: Editing.wordCount(clean), seconds: heard.seconds)
+        return Written(text: clean, untranslated: untranslated, styleless: styleless)
     }
 }

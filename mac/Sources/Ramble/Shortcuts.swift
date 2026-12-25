@@ -1,11 +1,15 @@
 import AppKit
 import Carbon.HIToolbox
+import RambleCore
 
 /// A key with modifiers. `key` is a place on the keyboard, so it is named using the current layout.
 struct Shortcut: Codable, Equatable {
     var key: UInt32, modifiers: UInt32 // Carbon's numbers
 
     static let dictate = Shortcut(key: UInt32(kVK_ANSI_D), modifiers: UInt32(controlKey | optionKey))
+    static let exact = Shortcut(key: UInt32(kVK_ANSI_W), modifiers: UInt32(controlKey | optionKey))
+    static let translate = Shortcut(key: UInt32(kVK_ANSI_T), modifiers: UInt32(controlKey | optionKey))
+    static let tab = Shortcut(key: UInt32(kVK_Tab), modifiers: 0)
     static let open = Shortcut(key: UInt32(kVK_ANSI_R), modifiers: UInt32(controlKey | optionKey))
     static let escape = Shortcut(key: UInt32(kVK_Escape), modifiers: 0)
 
@@ -44,7 +48,7 @@ struct Shortcut: Codable, Equatable {
     ]
 
     nonisolated static func name(_ key: Int) -> String {
-        named[key] ?? functionKeys[key] ?? MainActor.assumeIsolated { typed(key)?.uppercased() } ?? "Key \(key)"
+        named[key].map { T($0) } ?? functionKeys[key] ?? MainActor.assumeIsolated { typed(key)?.uppercased() } ?? "Key \(key)"
     }
 
     /// The key that means V while Command is held. Not always the one marked V, on Dvorak for example.
