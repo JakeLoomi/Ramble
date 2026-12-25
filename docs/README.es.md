@@ -66,6 +66,17 @@ Necesitas Windows 10 u 11 de 64 bits, un micrófono y una clave gratuita de [Gro
 
 Cada 10 minutos de una grabación larga cuentan como una. La página **Límites** muestra lo que te queda. [Groq fija estos límites](https://console.groq.com/docs/rate-limits) y puede cambiarlos.
 
+### Comparación con otros planes gratuitos
+
+| Plan gratuito | Ramble | Wispr Flow | Typeless |
+| --- | --- | --- | --- |
+| Palabras por semana | Unas 40.000 | [5.000 en ordenador](https://docs.wisprflow.ai/articles/4760791189), con aviso desde 2.000 | [No publicado](https://www.typeless.com/pricing), [según se informa, 2.000](https://www.getvoibe.com/resources/typeless-pricing/) |
+| Palabras ilimitadas | No se ofrece | [Desde 12 $ al mes](https://wisprflow.ai/pricing) | [Desde 12 $ al mes](https://www.typeless.com/pricing) |
+| Funciona en | Windows, Mac (en pruebas) | Ordenadores y móviles | Ordenadores y móviles |
+| Código abierto | Sí | No | No |
+
+La cifra de Ramble es una estimación nuestra: 200 grabaciones al día de unas 30 palabras. La tuya variará, y las grabaciones más largas dan para más. Groq cuenta por días, así que lo que no uses no se acumula. Precios con pago anual. Comprobado el 25 de diciembre de 2026; todo esto puede cambiar.
+
 ## Privacidad
 
 - Ramble solo escucha mientras dictas.

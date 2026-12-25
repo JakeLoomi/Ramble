@@ -79,6 +79,17 @@ The shortcuts here are for Windows. The [Mac guide](mac/README.md) has the Mac o
 
 Every 10 minutes of a long recording counts as one. The **Limits** page shows what's left. [Groq sets these limits](https://console.groq.com/docs/rate-limits) and may change them.
 
+### Compared with other free plans
+
+| Free plan | Ramble | Wispr Flow | Typeless |
+| --- | --- | --- | --- |
+| Words a week | Roughly 40,000 | [5,000 on a computer](https://docs.wisprflow.ai/articles/4760791189), with a warning from 2,000 | [Not published](https://www.typeless.com/pricing), [reportedly 2,000](https://www.getvoibe.com/resources/typeless-pricing/) |
+| Unlimited words | Not offered | [From $12 a month](https://wisprflow.ai/pricing) | [From $12 a month](https://www.typeless.com/pricing) |
+| Works on | Windows, Mac (trial) | Computers and phones | Computers and phones |
+| Open source | Yes | No | No |
+
+Ramble's figure is our estimate: 200 recordings a day of about 30 words each. Yours will vary, and longer recordings give you more. Groq counts by the day, so unused words don't carry over. Prices are for paying yearly. Checked on 25 December 2026, and any of this may change.
+
 ## Privacy
 
 - Ramble only listens while you dictate.
