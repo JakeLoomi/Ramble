@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
+## 1.4.1 - 2026-12-25
+
+- Tones now change how your text is worded. Before, Casual did almost nothing and Professional did very little.
+- Corrections such as Thursday no scrap that Friday are now understood in Translate, and when the backup model steps in.
+- Longer dictations start a new paragraph more reliably when you change topic.
+- If Groq's free limit stops a tone from being used, the bar now says so.
+
 ## 1.4.0 - 2026-12-25
 
 - Translate mode: speak, and it types in another language (Ctrl + Alt + T). Pick the language in Settings.
