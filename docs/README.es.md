@@ -1,0 +1,96 @@
+<h1 align="center"><img src="../assets/logo.svg" height="72" alt="Ramble"></h1>
+
+<p align="center">
+  <a href="../LICENSE"><img src="https://img.shields.io/github/license/JakeLoomi/Ramble?style=flat" alt="Licencia"></a>
+  <img src="https://img.shields.io/badge/platform-Windows-lightgrey?style=flat" alt="Plataforma: Windows">
+  <a href="https://github.com/JakeLoomi/Ramble/releases/latest"><img src="https://img.shields.io/github/v/release/JakeLoomi/Ramble?style=flat&sort=semver" alt="Última versión"></a>
+  <a href="https://github.com/JakeLoomi/Ramble/releases"><img src="https://img.shields.io/github/downloads/JakeLoomi/Ramble/total?style=flat" alt="Descargas"></a>
+</p>
+
+<p align="center">
+  <a href="../README.md">English</a> &middot;
+  <b>Español</b> &middot;
+  <a href="README.fr.md">Français</a> &middot;
+  <a href="README.de.md">Deutsch</a> &middot;
+  <a href="README.pt.md">Português</a>
+</p>
+
+<p align="center">
+  Dictado gratuito y de código abierto para Windows.<br>
+  Convierte ideas sueltas en texto limpio, en cualquier app.
+</p>
+
+<p align="center">
+  <a href="https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe">Descargar</a> &middot;
+  <a href="../CHANGELOG.md">Cambios</a> &middot;
+  <a href="https://github.com/JakeLoomi/Ramble/issues">Incidencias</a>
+</p>
+
+---
+
+Ramble convierte tu voz en texto limpio en cualquier app de Windows. Pulsa un atajo, habla y tus palabras aparecen donde está el cursor, sin los «eh» ni los cambios de idea. Elige entre texto ordenado o palabra por palabra. Funciona con tu propia clave gratuita de Groq, sin cuenta con nosotros, sin suscripción y sin telemetría, y es totalmente de código abierto.
+
+## Descarga
+
+Pega esto en **PowerShell** para instalar Ramble o actualizarlo:
+
+```powershell
+irm https://raw.githubusercontent.com/JakeLoomi/Ramble/main/install.ps1 | iex
+```
+
+O abre tú mismo [`Ramble.exe`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe). Si Windows avisa de que no está firmado, elige **Más información** y después **Ejecutar de todas formas**.
+
+Necesitas Windows 10 u 11 de 64 bits, un micrófono y una clave gratuita de [Groq](https://groq.com). La configuración te enseña cómo conseguirla.
+
+## Funciones
+
+- **Modo Ramble:** convierte ideas sueltas en algo ordenado (Ctrl + Win)
+- **Modo Palabra por palabra:** escribe justo lo que dices, sin los «eh», en inglés (Alt + Win)
+- **Modo Traducir:** habla en un idioma y escribe en otro, entre unos 30 (Ctrl + Alt + T)
+- **Tonos:** tal cual lo dices, o profesional, informal o conciso
+- **Grabaciones largas:** habla hasta una hora, se guarda cada 10 minutos
+- **Historial:** copia cualquier cosa que hayas dictado
+- **Diccionario:** los nombres y términos escritos a tu manera
+- **Atajos propios:** cambia cualquiera en Ajustes
+- **Tu idioma:** la app en English, Español, Français, Deutsch o Português
+- **Controles rápidos:** Esc cancela y Ctrl + Alt + R abre Ramble
+
+## Límites gratuitos
+
+| | Gratis con tu propia clave de Groq |
+| --- | --- |
+| Cada hora | 1 hora de voz |
+| Cada día | 4 horas de voz, 200 grabaciones |
+
+Cada 10 minutos de una grabación larga cuentan como una. La página **Límites** muestra lo que te queda. [Groq fija estos límites](https://console.groq.com/docs/rate-limits) y puede cambiarlos.
+
+## Privacidad
+
+- Ramble solo escucha mientras dictas.
+- Tu audio, su texto y las palabras de tu diccionario van a [Groq](https://console.groq.com/docs/your-data), y a ningún otro sitio.
+- Tu clave y tu historial se quedan en tu PC, cifrados por Windows. Los ajustes, el recuento de uso y el diccionario son texto sin cifrar.
+- Las grabaciones se borran en cuanto se transcriben. Si una falla, se guarda sin cifrar para que puedas recuperarla desde el icono junto al reloj.
+
+## Compilar
+
+```powershell
+git clone https://github.com/JakeLoomi/Ramble.git
+cd Ramble
+.\build.bat
+```
+
+No hay que instalar nada: usa el compilador que viene con Windows.
+
+## Contribuir
+
+Haz un fork, crea una rama y abre un pull request. Consulta [CONTRIBUTING.md](../CONTRIBUTING.md) (en inglés).
+
+## Licencia
+
+[MIT](../LICENSE). Sin relación con Groq, Wispr Flow ni Typeless.
+
+## Agradecimientos
+
+- [OpenAI Whisper](https://github.com/openai/whisper) y [GPT-OSS](https://github.com/openai/gpt-oss): los modelos que transcriben y ordenan tus palabras
+- [Groq](https://groq.com): los ejecuta gratis
+- [Geom](https://github.com/ThanosPoulakidas/Geom): la fuente del logotipo

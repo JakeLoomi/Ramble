@@ -10,6 +10,10 @@ Fork Ramble, change what you like, and send a pull request if you think others w
 
 For anything large, open an issue first so we can agree on it.
 
+## Languages
+
+The app's words are in `Languages.json`, with the English as the key: correct a translation there. To add a language, add its section there and its code, name and culture to `L` in `Ramble.cs`. `--test` lists any words that are missing.
+
 ## Keep in mind
 
 - No dependencies. It has to build with the C# 5 compiler that ships with Windows.

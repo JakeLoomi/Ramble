@@ -132,6 +132,60 @@
       </Setter>
     </Style>
 
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="Back" Background="Transparent" CornerRadius="6" Padding="10,7"><ContentPresenter/></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{StaticResource Accent}"/></Trigger>
+              <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Back" Property="Background" Value="{StaticResource Hover}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style TargetType="ComboBox">
+      <Setter Property="Width" Value="200"/>
+      <Setter Property="Height" Value="36"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="MaxDropDownHeight" Value="300"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Ring}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Back" Background="{StaticResource Raised}" CornerRadius="10">
+                      <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" Foreground="{StaticResource Quiet}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="{StaticResource Hover}"/></Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="14,0,32,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+              <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" Focusable="False">
+                <Border Background="{StaticResource Raised}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="4"
+                        MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto" CanContentScroll="False">
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <ControlTemplate x:Key="Field" TargetType="Control">
       <Border x:Name="Box" Background="{TemplateBinding Background}" CornerRadius="10" BorderThickness="1" BorderBrush="{StaticResource Line}">
         <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -257,7 +311,7 @@
                   <Border Background="{StaticResource Card}" CornerRadius="12" Padding="16,12" Margin="0,0,0,8">
                     <DockPanel>
                       <TextBlock Text="{Binding Time, Mode=OneWay}" Foreground="{StaticResource Quiet}" FontSize="13" Width="72" Margin="0,5,0,0"/>
-                      <Button Content="Copy" DockPanel.Dock="Right" VerticalAlignment="Top" Height="30" MinWidth="64" Padding="10,0" FontSize="13" Margin="12,0,0,0"/>
+                      <Button Content="{Binding Copy, Mode=OneWay}" DockPanel.Dock="Right" VerticalAlignment="Top" Height="30" MinWidth="64" Padding="10,0" FontSize="13" Margin="12,0,0,0"/>
                       <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="20" Margin="0,4,0,0"/>
                     </DockPanel>
                   </Border>
@@ -291,9 +345,9 @@
                   <DataTemplate>
                     <Border Background="{StaticResource Card}" CornerRadius="10" Padding="14,4,4,4" Margin="0,0,8,8">
                       <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Word}" VerticalAlignment="Center"/>
                         <Button Content="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="10" Width="28" Height="28" Padding="0" Margin="8,0,0,0"
-                                Background="Transparent" AutomationProperties.Name="{Binding StringFormat=Remove {0}}" ToolTip="Remove"/>
+                                Background="Transparent" Tag="{Binding Word}" AutomationProperties.Name="{Binding Remove}" ToolTip="{Binding Tip}"/>
                       </StackPanel>
                     </Border>
                   </DataTemplate>
@@ -313,7 +367,7 @@
                 <Border Style="{StaticResource StatCard}" Margin="0,0,8,12">
                   <StackPanel>
                     <TextBlock Style="{StaticResource Note}" Text="This hour" Margin="0,0,0,4"/>
-                    <TextBlock x:Name="LimitHour" Style="{StaticResource Stat}" FontSize="22"/>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="LimitHour" Style="{StaticResource Stat}" FontSize="22"/></Viewbox>
                     <ProgressBar x:Name="LimitHourBar" Maximum="1" Margin="0,12,0,8" AutomationProperties.Name="This hour"/>
                     <TextBlock x:Name="LimitHourNote" Style="{StaticResource Note}" Margin="0"/>
                   </StackPanel>
@@ -321,7 +375,7 @@
                 <Border Style="{StaticResource StatCard}" Margin="4,0,4,12">
                   <StackPanel>
                     <TextBlock Style="{StaticResource Note}" Text="Today" Margin="0,0,0,4"/>
-                    <TextBlock x:Name="LimitDay" Style="{StaticResource Stat}" FontSize="22"/>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="LimitDay" Style="{StaticResource Stat}" FontSize="22"/></Viewbox>
                     <ProgressBar x:Name="LimitDayBar" Maximum="1" Margin="0,12,0,8" AutomationProperties.Name="Today"/>
                     <TextBlock x:Name="LimitDayNote" Style="{StaticResource Note}" Margin="0"/>
                   </StackPanel>
@@ -329,7 +383,7 @@
                 <Border Style="{StaticResource StatCard}" Margin="8,0,0,12">
                   <StackPanel>
                     <TextBlock Style="{StaticResource Note}" Text="Recordings today" Margin="0,0,0,4"/>
-                    <TextBlock x:Name="LimitCount" Style="{StaticResource Stat}" FontSize="22"/>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="LimitCount" Style="{StaticResource Stat}" FontSize="22"/></Viewbox>
                     <ProgressBar x:Name="LimitCountBar" Maximum="1" Margin="0,12,0,8" AutomationProperties.Name="Recordings today"/>
                     <TextBlock x:Name="LimitCountNote" Style="{StaticResource Note}" Margin="0"/>
                   </StackPanel>
@@ -359,6 +413,14 @@
           <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
           <Border Background="{StaticResource Card}" CornerRadius="16" VerticalAlignment="Top"><StackPanel>
             <DockPanel Style="{StaticResource Row}">
+              <ComboBox x:Name="AppLanguageBox" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" AutomationProperties.Name="App language"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="App language"/>
+                <TextBlock Style="{StaticResource Note}" Text="For this window only. Dictation and Translate stay as they are"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
               <Button x:Name="ShortcutButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Ramble"/>
               <StackPanel VerticalAlignment="Center">
                 <TextBlock Style="{StaticResource Label}" Text="Ramble"/>
@@ -371,6 +433,30 @@
               <StackPanel VerticalAlignment="Center">
                 <TextBlock Style="{StaticResource Label}" Text="Word for word"/>
                 <TextBlock x:Name="ExactKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <Button x:Name="TranslateKeysButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" Padding="8,0" AutomationProperties.Name="Change: Translate"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Translate"/>
+                <TextBlock x:Name="TranslateKeysNote" Style="{StaticResource Note}" Text="" AutomationProperties.LiveSetting="Polite"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <ComboBox x:Name="LanguageBox" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" AutomationProperties.Name="Translate into"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Translate into"/>
+                <TextBlock Style="{StaticResource Note}" Text="The language Translate writes in"/>
+              </StackPanel>
+            </DockPanel>
+            <Border Style="{StaticResource Rule}"/>
+            <DockPanel Style="{StaticResource Row}">
+              <ComboBox x:Name="ToneBox" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,0,0" AutomationProperties.Name="Tone"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Label}" Text="Tone"/>
+                <TextBlock Style="{StaticResource Note}" Text="How Ramble and Translate word things. Word for word never changes"/>
               </StackPanel>
             </DockPanel>
             <Border Style="{StaticResource Rule}"/>
@@ -449,7 +535,13 @@
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="11*"/><ColumnDefinition Width="9*"/></Grid.ColumnDefinitions>
         <DockPanel Margin="40,24,40,32">
-          <Button x:Name="SetupBack" DockPanel.Dock="Top" Content="Back" HorizontalAlignment="Left" Background="Transparent" Margin="-14,0,0,0"/>
+          <DockPanel DockPanel.Dock="Top" Height="36">
+            <StackPanel x:Name="SetupLanguage" DockPanel.Dock="Right" Orientation="Horizontal">
+              <TextBlock Style="{StaticResource Note}" Text="App language" Margin="0,0,10,0" VerticalAlignment="Center"/>
+              <ComboBox x:Name="SetupAppLanguageBox" Width="140" AutomationProperties.Name="App language"/>
+            </StackPanel>
+            <Button x:Name="SetupBack" Content="Back" HorizontalAlignment="Left" Background="Transparent" Margin="-14,0,0,0"/>
+          </DockPanel>
           <Button x:Name="SetupNext" DockPanel.Dock="Bottom" Style="{StaticResource Primary}" HorizontalAlignment="Left" Height="42" MinWidth="132" Padding="20,0"/>
           <StackPanel VerticalAlignment="Center">
             <TextBlock x:Name="SetupTitle" Style="{StaticResource Title}"/>
@@ -468,6 +560,10 @@
                 <DockPanel Margin="16,8,10,8">
                   <Button x:Name="SetupExactKeysButton" DockPanel.Dock="Right" Padding="8,0" Margin="12,0,0,0" AutomationProperties.Name="Change: Word for word"/>
                   <TextBlock Style="{StaticResource Label}" Text="Word for word" VerticalAlignment="Center"/>
+                </DockPanel>
+                <DockPanel Margin="16,8,10,8">
+                  <Button x:Name="SetupTranslateKeysButton" DockPanel.Dock="Right" Padding="8,0" Margin="12,0,0,0" AutomationProperties.Name="Change: Translate"/>
+                  <TextBlock Style="{StaticResource Label}" Text="Translate" VerticalAlignment="Center"/>
                 </DockPanel>
                 <DockPanel Margin="16,8,10,8">
                   <Button x:Name="SetupCancelKeysButton" DockPanel.Dock="Right" Padding="8,0" Margin="12,0,0,0" AutomationProperties.Name="Change: Cancel"/>

@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
+## 1.4.0 - 2026-12-25
+
+- Translate mode: speak, and it types in another language (Ctrl + Alt + T). Pick the language in Settings.
+- Tones: keep your own words, or make Ramble and Translate professional, casual or concise.
+- Use Ramble in English, Spanish, French, German or Portuguese. It starts in your Windows language, and you can change it during setup or in Settings.
+- The dropdown arrows are easier to see, and scrolling Settings no longer changes a dropdown.
+
 ## 1.3.0 - 2026-12-24
 
 - Dictations no longer stop at 10 minutes. The bar counts down, saves at your next pause and keeps listening, for up to an hour. All your text goes in when you finish.

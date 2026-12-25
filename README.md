@@ -8,6 +8,14 @@
 </p>
 
 <p align="center">
+  <b>English</b> &middot;
+  <a href="docs/README.es.md">Español</a> &middot;
+  <a href="docs/README.fr.md">Français</a> &middot;
+  <a href="docs/README.de.md">Deutsch</a> &middot;
+  <a href="docs/README.pt.md">Português</a>
+</p>
+
+<p align="center">
   Free, open source dictation for Windows.<br>
   Turn messy thoughts into clean text, in any app.
 </p>
@@ -38,10 +46,13 @@ You need 64-bit Windows 10 or 11, a microphone and a free [Groq](https://groq.co
 
 - **Ramble mode:** turns messy thoughts into something structured (Ctrl + Win)
 - **Word for word mode:** types exactly what you say, minus the ums, in English (Alt + Win)
+- **Translate mode:** speak in one language and type in another, from about 30 (Ctrl + Alt + T)
+- **Tones:** keep it as spoken, or make it professional, casual or concise
 - **Long recordings:** talk for up to an hour, saved every 10 minutes
 - **History:** copy anything you've dictated before
 - **Dictionary:** get names and terms spelled your way
 - **Custom shortcuts:** change any of them in Settings
+- **Your language:** the app in English, Español, Français, Deutsch or Português
 - **Quick controls:** Esc cancels, and Ctrl + Alt + R opens Ramble
 
 ## Free limits

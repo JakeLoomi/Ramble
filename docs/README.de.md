@@ -1,0 +1,96 @@
+<h1 align="center"><img src="../assets/logo.svg" height="72" alt="Ramble"></h1>
+
+<p align="center">
+  <a href="../LICENSE"><img src="https://img.shields.io/github/license/JakeLoomi/Ramble?style=flat" alt="Lizenz"></a>
+  <img src="https://img.shields.io/badge/platform-Windows-lightgrey?style=flat" alt="Plattform: Windows">
+  <a href="https://github.com/JakeLoomi/Ramble/releases/latest"><img src="https://img.shields.io/github/v/release/JakeLoomi/Ramble?style=flat&sort=semver" alt="Neueste Version"></a>
+  <a href="https://github.com/JakeLoomi/Ramble/releases"><img src="https://img.shields.io/github/downloads/JakeLoomi/Ramble/total?style=flat" alt="Downloads"></a>
+</p>
+
+<p align="center">
+  <a href="../README.md">English</a> &middot;
+  <a href="README.es.md">Español</a> &middot;
+  <a href="README.fr.md">Français</a> &middot;
+  <b>Deutsch</b> &middot;
+  <a href="README.pt.md">Português</a>
+</p>
+
+<p align="center">
+  Kostenloses Open-Source-Diktieren für Windows.<br>
+  Aus wirren Gedanken wird sauberer Text, in jeder App.
+</p>
+
+<p align="center">
+  <a href="https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe">Herunterladen</a> &middot;
+  <a href="../CHANGELOG.md">Änderungen</a> &middot;
+  <a href="https://github.com/JakeLoomi/Ramble/issues">Fehler melden</a>
+</p>
+
+---
+
+Ramble macht aus deiner Stimme sauberen Text in jeder Windows-App. Drück ein Tastenkürzel, sprich, und deine Worte erscheinen am Cursor, ohne „Ähs“ und ohne verworfene Gedanken. Du wählst zwischen aufgeräumtem Text und wortwörtlich. Ramble läuft mit deinem eigenen kostenlosen Groq-Schlüssel, ohne Konto bei uns, ohne Abo, ohne Telemetrie, und ist komplett Open Source.
+
+## Herunterladen
+
+Füge das in **PowerShell** ein, um Ramble zu installieren oder zu aktualisieren:
+
+```powershell
+irm https://raw.githubusercontent.com/JakeLoomi/Ramble/main/install.ps1 | iex
+```
+
+Oder öffne selbst [`Ramble.exe`](https://github.com/JakeLoomi/Ramble/releases/latest/download/Ramble.exe). Wenn Windows warnt, dass die Datei nicht signiert ist, wähle **Weitere Informationen** und dann **Trotzdem ausführen**.
+
+Du brauchst 64-Bit-Windows 10 oder 11, ein Mikrofon und einen kostenlosen [Groq](https://groq.com)-Schlüssel. Die Einrichtung zeigt dir, wie du ihn bekommst.
+
+## Funktionen
+
+- **Ramble-Modus:** macht aus wirren Gedanken etwas Geordnetes (Strg + Win)
+- **Modus Wortwörtlich:** tippt genau, was du sagst, ohne die „Ähs“, auf Englisch (Alt + Win)
+- **Modus Übersetzen:** sprich in einer Sprache und tippe in einer anderen, rund 30 zur Wahl (Strg + Alt + T)
+- **Tonfall:** wie gesprochen, oder professionell, locker oder knapp
+- **Lange Aufnahmen:** bis zu eine Stunde sprechen, alle 10 Minuten gespeichert
+- **Verlauf:** kopiere alles, was du schon diktiert hast
+- **Wörterbuch:** Namen und Begriffe so geschrieben, wie du willst
+- **Eigene Kürzel:** jedes lässt sich in den Einstellungen ändern
+- **Deine Sprache:** die App auf English, Español, Français, Deutsch oder Português
+- **Schnelle Befehle:** Esc bricht ab, Strg + Alt + R öffnet Ramble
+
+## Kostenlose Limits
+
+| | Gratis mit deinem eigenen Groq-Schlüssel |
+| --- | --- |
+| Pro Stunde | 1 Stunde Sprechen |
+| Pro Tag | 4 Stunden Sprechen, 200 Aufnahmen |
+
+Je 10 Minuten einer langen Aufnahme zählen als eine. Die Seite **Limits** zeigt, was noch übrig ist. [Diese Limits legt Groq fest](https://console.groq.com/docs/rate-limits) und kann sie ändern.
+
+## Datenschutz
+
+- Ramble hört nur zu, während du diktierst.
+- Deine Aufnahme, der Text daraus und die Wörter aus deinem Wörterbuch gehen an [Groq](https://console.groq.com/docs/your-data) und sonst nirgendwohin.
+- Dein Schlüssel und dein Verlauf bleiben auf deinem PC, von Windows verschlüsselt. Einstellungen, Nutzungszähler und Wörterbuch sind Klartext.
+- Aufnahmen werden nach dem Transkribieren gelöscht. Schlägt eine fehl, bleibt sie unverschlüsselt erhalten, damit du sie über das Symbol neben der Uhr retten kannst.
+
+## Bauen
+
+```powershell
+git clone https://github.com/JakeLoomi/Ramble.git
+cd Ramble
+.\build.bat
+```
+
+Du musst nichts installieren: Es wird der Compiler genutzt, der bei Windows dabei ist.
+
+## Mitmachen
+
+Forke das Projekt, leg einen Branch an und öffne einen Pull Request. Siehe [CONTRIBUTING.md](../CONTRIBUTING.md) (auf Englisch).
+
+## Lizenz
+
+[MIT](../LICENSE). Keine Verbindung zu Groq, Wispr Flow oder Typeless.
+
+## Danksagung
+
+- [OpenAI Whisper](https://github.com/openai/whisper) und [GPT-OSS](https://github.com/openai/gpt-oss): die Modelle, die deine Worte transkribieren und aufräumen
+- [Groq](https://groq.com): führt sie kostenlos aus
+- [Geom](https://github.com/ThanosPoulakidas/Geom): die Schrift im Logo
