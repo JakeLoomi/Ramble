@@ -115,6 +115,7 @@ extension Dictation {
         loginNote = nil
         if changing == nil { listenForShortcuts() } // so its note is in the new language
         appLanguage = code
+        showChoice() // the bar too, if it is up
         reload()
     }
 

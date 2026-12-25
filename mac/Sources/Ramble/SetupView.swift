@@ -141,7 +141,7 @@ struct SetupView: View {
             : T("macOS is blocking your microphone. Turn it on for Ramble in System Settings, then come back.")
         case 1: dictation.checkingKey ? T("Checking...") : dictation.keyNote ?? T("It turns your speech into text. It is saved in Keychain and only ever sent to Groq.")
         default: dictation.changing.flatMap { dictation.shortcutNotes[$0] } ?? dictation.shortcutNotes.values.first
-            ?? (place.tested ? T("Press {0} in any app and talk. You can change these keys in Settings.", dictation.dictate.name)
+            ?? (place.tested ? T("Press {0} in any app and talk. You can change these keys in Settings, under Shortcuts.", dictation.dictate.name)
                 : T("Click any keys to change them. Then press {0}, read out the line in the box, and press it again.", dictation.dictate.name))
         }
     }

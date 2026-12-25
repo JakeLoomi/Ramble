@@ -60,7 +60,7 @@ import SwiftUI
         fit()
     }
 
-    /// Only as big as what there is to click, so it never swallows clicks meant for the app behind.
+    /// Only about as big as what there is to click. letClicksThrough() sees to the gaps.
     private func fit() {
         var size = NSSize(width: 640, height: 60)
         if state.showing == .listening {
@@ -102,6 +102,26 @@ import SwiftUI
     func push(_ level: Double) {
         let target = level < 0.005 ? 0 : min(1, (level / 0.27).squareRoot())
         state.loudness += (target - state.loudness) * (target > state.loudness ? 0.7 : 0.35)
+        letClicksThrough()
+    }
+
+    /// The clear parts of the window would take clicks meant for the app behind, so it only takes them near something to click.
+    private func letClicksThrough() {
+        guard state.showing == .listening else { return }
+        let mouse = NSEvent.mouseLocation, x = mouse.x - foot.x, up = mouse.y - foot.y
+        // Going up from the foot: 8 of padding, the pill to 46, the labels to 78, then a list from 82.
+        let near: Bool
+        if up < 48 {
+            near = up >= 6 && abs(x) <= 68
+        } else if up < 80 {
+            near = !state.choices.isEmpty
+        } else if let choice = state.choices.first(where: { $0.id == state.open }) {
+            let middle: CGFloat = state.choices.count == 1 ? 0 : choice.id == .style ? -50 : 50
+            near = abs(x - middle) <= 105
+        } else {
+            near = false
+        }
+        panel.ignoresMouseEvents = !near
     }
 
     func hide() {

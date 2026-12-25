@@ -1140,6 +1140,8 @@ class Hotkeys
             if (Mode == Mode.Listening) { Mode = Mode.Busy; return Act.Stop; }
             return Act.None;
         }
+        // The Shift of Shift+Tab, while a shortcut without such keys, such as F9, is still held.
+        if (Mode == Mode.Pressed && Active != ExactKeys && Active != TranslateKeys && !Active.Any(IsModifier) && IsModifier(vk) && ToneKeys.Any(t => Matches(ToneKeys, t, vk))) return Act.None;
         // The shortcut turned out to be the start of a longer one, such as Ctrl+Win+Right. Get out of the way.
         if (Mode == Mode.Pressed) { Mode = Mode.Idle; return Act.Cancel; }
         return Act.None;
@@ -1780,6 +1782,7 @@ class App
                 Refresh();
                 ShowHistory();
                 ShowWords(Words.Load());
+                ShowChoice(); // the pill too, if it is up
             });
         }
         Localise();
@@ -2047,7 +2050,7 @@ class App
         else
         {
             title.Text = tested ? L.T("That's it") : L.T("Pick your keys and try it");
-            setupNote.Text = tested ? L.T("Press {0} in any app and talk. You can change these keys in Settings.", Combo)
+            setupNote.Text = tested ? L.T("Press {0} in any app and talk. You can change these keys in Settings, under Shortcuts.", Combo)
                 : L.T("Click any keys to change them. Then press {0}, read out the line in the box, and press it again.", Combo);
             setupNext.Content = tested ? L.T("Done") : L.T("Skip the test");
         }
@@ -2819,6 +2822,7 @@ static class Tests
         k = make(new[] { F9 });
         Press(k, down, out sw, F9);
         Check("Tab works while the shortcut is still held", Press(k, down, out sw, Tab) == Act.Next && sw && k.Mode == Mode.Pressed);
+        Check("so does Shift+Tab", Press(k, down, out sw, -Tab, Shift) == Act.None && k.Mode == Mode.Pressed && Press(k, down, out sw, Tab) == Act.NextTone && sw && k.Mode == Mode.Pressed);
         Check("Tab clashes both ways", Hotkeys.Overlap(new[] { Tab }, new[] { Ctrl, Shift, Tab }) && Hotkeys.Overlap(new[] { Ctrl, Shift, Tab }, new[] { Tab })
             && !Hotkeys.Overlap(new[] { Tab }, k.CancelKeys) && !Hotkeys.Overlap(new[] { Tab }, k.TranslateKeys));
         Check("Tab and Shift+Tab can live side by side", !Hotkeys.Clash(new[] { Tab }, new[] { Shift, Tab }) && Hotkeys.Clash(new[] { RShift, Tab }, new[] { Shift, Tab })
