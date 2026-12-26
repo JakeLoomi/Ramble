@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
-## Unreleased
+## 1.8.0 - 2026-12-26
 
 - When there is a newer version, a card in the window's sidebar says so, with an Update button that opens the download page. Ramble asks GitHub once a day, and you can turn that off in Settings.
 
