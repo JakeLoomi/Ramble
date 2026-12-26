@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org): fixes raise the last number, new features the middle one, and changes that break existing settings the first.
 
-## Unreleased
+## 1.7.0 - 2026-12-26
 
 - Tones: None, Professional, Friendly and Concise. None keeps your own way of saying it. Your tone is remembered and works with every style. Change it above the bar, on Home or with Shift + Tab while you talk.
 - Styles now only set the layout. If you use Email or Message, you start with no tone, so the text stays closer to what you said. Pick Professional or Friendly for the wording they used before.
@@ -10,6 +10,7 @@ Versions follow [Semantic Versioning](https://semver.org): fixes raise the last 
 - A small line under the bar shows the shortcuts while you record. You can hide it in Settings, under Shortcuts.
 - You can hide the style and tone above the bar there too. Press their shortcuts and they show for that recording.
 - Shortcuts have their own screen, opened from Settings.
+- The Mac app is no longer a trial.
 
 ## 1.6.0 - 2026-12-25
 
