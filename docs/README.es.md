@@ -83,6 +83,7 @@ La cifra de Ramble es una estimación nuestra: 200 grabaciones al día de unas 3
 - Ramble solo escucha mientras dictas.
 - Tu audio, su texto y las palabras de tu diccionario van a [Groq](https://console.groq.com/docs/your-data), y a ningún otro sitio.
 - Tu clave y tu historial se quedan en tu ordenador, cifrados. Los ajustes, el recuento de uso y el diccionario son texto sin cifrar.
+- Una vez al día, Ramble pregunta a GitHub el número de la versión más reciente, sin clave ni identificador. Puedes desactivar **Buscar actualizaciones** en Ajustes.
 - Las grabaciones se borran en cuanto se transcriben. Si una falla, se guarda sin cifrar para que puedas recuperarla desde el icono junto al reloj.
 
 ## Compilar

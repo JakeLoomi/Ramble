@@ -83,6 +83,7 @@ Le chiffre de Ramble est notre estimation : 200 enregistrements par jour d'envir
 - Ramble n'écoute que pendant la dictée.
 - Ton audio, son texte et les mots de ton dictionnaire vont à [Groq](https://console.groq.com/docs/your-data), et nulle part ailleurs.
 - Ta clé et ton historique restent sur ton ordinateur, chiffrés. Les réglages, les compteurs d'utilisation et ton dictionnaire sont en texte brut.
+- Une fois par jour, Ramble demande à GitHub le numéro de la dernière version, sans clé ni identifiant. Tu peux désactiver **Rechercher les mises à jour** dans les Réglages.
 - Les enregistrements sont supprimés une fois transcrits. Si l'un échoue, il est gardé sans chiffrement pour que tu puisses le récupérer depuis l'icône près de l'horloge.
 
 ## Compiler

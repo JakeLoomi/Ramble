@@ -82,6 +82,7 @@ struct MainView: View {
 
 private struct Sidebar: View {
     let dictation: Dictation, place: Place
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -95,6 +96,7 @@ private struct Sidebar: View {
 
             ForEach(Page.allCases, id: \.self, content: tab)
             Spacer(minLength: 12)
+            if let version = dictation.newVersion { update(version) }
             usage
         }
         .padding(EdgeInsets(top: 16, leading: 12, bottom: 12, trailing: 12))
@@ -126,6 +128,19 @@ private struct Sidebar: View {
             .onHover { hovering = $0 }
             .accessibilityAddTraits(current ? .isSelected : [])
         }
+    }
+
+    private func update(_ version: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("Ramble {0} is ready", version)).fontWeight(.semibold).fixedSize(horizontal: false, vertical: true)
+            Button { openURL(Updates.page) } label: {
+                Text(T("Update")).font(.system(size: 14, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 36)
+            }
+            .buttonStyle(.primary)
+        }
+        .padding(EdgeInsets(top: 12, leading: 14, bottom: 14, trailing: 14))
+        .background(Color.shared("Raised"), in: .rect(cornerRadius: 12))
+        .padding(.bottom, 4)
     }
 
     private var usage: some View {

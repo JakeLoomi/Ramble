@@ -34,7 +34,7 @@ using WinForms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Ramble")]
 [assembly: AssemblyProduct("Ramble")]
-[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
 
 static class Program
 {
@@ -524,6 +524,98 @@ static class History
     }
 }
 
+// ---------------------------------------------------------------- Updates
+
+// Asks GitHub once a day what the newest version is. Nothing is downloaded, and nothing in the answer is used but that number.
+static class Updates
+{
+    public const string Page = "https://github.com/JakeLoomi/Ramble/releases/latest";
+    static readonly TimeSpan Day = TimeSpan.FromDays(1), Retry = TimeSpan.FromHours(1);
+
+    // No cookies, so nothing ties one day's question to the next. The buffer size caps how much of an answer is read.
+    static readonly HttpClient Http = new HttpClient(new HttpClientHandler { UseCookies = false })
+        { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 256 * 1024 };
+
+    // When to ask next, and the newest version seen, as in "v1.8.0".
+    public class Check { public DateTime Next; public string Tag; }
+
+    // Null for anything but "v" and three numbers.
+    public static Version Number(string tag)
+    {
+        var m = Regex.Match(tag ?? "", @"\Av([0-9]{1,6})\.([0-9]{1,6})\.([0-9]{1,6})\z");
+        return m.Success ? new Version(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value)) : null;
+    }
+
+    // The version to offer, as in "1.8.0", or null.
+    public static string Ready(bool on, string tag, string current)
+    {
+        Version latest = Number(tag), mine = Number("v" + current);
+        return on && latest != null && mine != null && latest > mine ? tag.Substring(1) : null;
+    }
+
+    // A time more than a day off means the clock has been put back.
+    public static bool Due(bool on, DateTime next, DateTime now) { return on && (now >= next || next - now > Day); }
+
+    // A failure, or an answer that makes no sense, keeps what was known and waits an hour.
+    public static Check After(Check was, string answer, DateTime now)
+    {
+        string tag = null;
+        try
+        {
+            var d = new JavaScriptSerializer().DeserializeObject(answer ?? "") as Dictionary<string, object>;
+            object name;
+            if (d != null && d.TryGetValue("tag_name", out name) && Number(name as string) != null) tag = (string)name;
+        }
+        catch (ArgumentException) { }
+        catch (InvalidOperationException) { }
+        return new Check { Next = now + (tag == null ? Retry : Day), Tag = tag ?? was.Tag };
+    }
+
+    // Null when it didn't work.
+    public static async Task<string> Ask()
+    {
+        try
+        {
+            using (var req = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/repos/JakeLoomi/Ramble/releases/latest"))
+            {
+                req.Headers.Add("User-Agent", "Ramble");
+                req.Headers.Add("Accept", "application/vnd.github+json");
+                using (var res = await Http.SendAsync(req))
+                    return res.IsSuccessStatusCode ? await res.Content.ReadAsStringAsync() : null;
+            }
+        }
+        catch (Exception) { return null; } // never worth a message
+    }
+
+    static string SavedFile { get { return Settings.At("latest.txt"); } }
+
+    public static Check Load()
+    {
+        var check = new Check();
+        try
+        {
+            string[] lines = File.ReadAllLines(SavedFile);
+            DateTime next;
+            if (lines.Length > 0 && DateTime.TryParseExact(lines[0], "o", CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out next)) check.Next = next;
+            if (lines.Length > 1 && Number(lines[1]) != null) check.Tag = lines[1];
+        }
+        catch (IOException) { } // never checked
+        catch (UnauthorizedAccessException) { }
+        return check;
+    }
+
+    public static void Save(Check check)
+    {
+        try
+        {
+            Directory.CreateDirectory(Settings.Dir);
+            File.WriteAllLines(SavedFile, new[] { check.Next.ToString("o", CultureInfo.InvariantCulture), check.Tag ?? "" });
+        }
+        catch (IOException) { } // the worst is asking again after a restart
+        catch (UnauthorizedAccessException) { }
+    }
+}
+
 // ---------------------------------------------------------------- Dictionary
 
 // Names and terms you want spelled your way, newest first. One per line in words.txt.
@@ -672,7 +764,7 @@ static class Settings
     }
 
     static readonly string[] Files =
-        { "key.dat", "shortcut.txt", "microphone-allowed", "usage.csv", "limits.csv", "totals.txt", "history.dat", "words.txt", "language.txt", "tone.txt", "style.txt", "wording.txt", "hints.txt", "labels.txt", "recent.txt", "app-language.txt" };
+        { "key.dat", "shortcut.txt", "microphone-allowed", "usage.csv", "limits.csv", "totals.txt", "history.dat", "words.txt", "language.txt", "tone.txt", "style.txt", "wording.txt", "hints.txt", "labels.txt", "recent.txt", "app-language.txt", "updates.txt", "latest.txt" };
 
     public static readonly string[] Languages = Shared.Texts(Shared.App["languages"]);
     public static readonly string[] Styles = Shared.Each(Shared.App["styles"], "name");
@@ -743,6 +835,12 @@ static class Settings
     {
         get { return Choice("labels.txt", new[] { "on", "off" }, "on") == "on"; }
         set { Choose("labels.txt", value ? "on" : "off"); }
+    }
+
+    public static bool CheckUpdates
+    {
+        get { return Choice("updates.txt", new[] { "on", "off" }, "on") == "on"; }
+        set { Choose("updates.txt", value ? "on" : "off"); }
     }
 
     // The four languages offered while you talk, the last used first.
@@ -1748,6 +1846,8 @@ class App
     bool micAllowed = Settings.MicAllowed, recording, quitting, refreshing, changingKey, tested;
     Writing writing, failedWriting; // this dictation, and the last failed one. ponytail: a restart forgets the second, so a retry then gets tidied
     readonly Labels above = new Labels();
+    Updates.Check update = Updates.Load();
+    bool checking;
     int pillTurn;
     int step = -1; // of setting up: 0 how it works, 1 key, 2 shortcuts and a test, -1 not showing
     string capturing; // which of Shortcuts is being changed
@@ -1822,7 +1922,7 @@ class App
         window.Closing += (s, e) => { if (!quitting) { e.Cancel = true; StopCapture(); window.Hide(); } };
         window.Activated += (s, e) => Refresh(); // they may be back from Windows settings
         var minute = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) }; // the allowance comes back while you watch
-        minute.Tick += (s, e) => { if (window.IsVisible) ShowUsage(); };
+        minute.Tick += (s, e) => { if (window.IsVisible) ShowUsage(); CheckForUpdate(); };
         minute.Start();
         window.Deactivated += (s, e) => StopCapture();
 
@@ -1879,6 +1979,15 @@ class App
         Find<Button>("GroqLimits").Click += (s, e) => Process.Start("https://console.groq.com/docs/rate-limits");
         Find<Button>("Updates").Click += (s, e) => Process.Start("https://github.com/JakeLoomi/Ramble/releases");
         Find<Button>("ChangeFolder").Click += (s, e) => ChangeFolder();
+        Find<Button>("UpdateButton").Click += (s, e) => Process.Start(Updates.Page);
+        var check = Find<CheckBox>("UpdatesSwitch");
+        check.IsChecked = Settings.CheckUpdates;
+        OnToggle(check, () =>
+        {
+            Settings.CheckUpdates = check.IsChecked == true;
+            update.Next = DateTime.MinValue; // switched on, it asks straight away
+            CheckForUpdate();
+        });
 
         var startup = Find<CheckBox>("StartupSwitch");
         startup.IsChecked = Settings.StartWithWindows;
@@ -2255,6 +2364,7 @@ class App
             : L.T("Only listens while you dictate");
         Find<TextBlock>("Version").Text = L.T("Version {0}", Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
         Find<TextBlock>("FolderNote").Text = Settings.Dir;
+        ShowUpdate();
 
         ShowUsage();
 
@@ -2269,6 +2379,26 @@ class App
         string tip = Ready ? L.T("Ramble: press {0} and talk", Combo) : L.T("Ramble: finish setting up");
         tray.Text = tip.Length > 63 ? tip.Substring(0, 63) : tip; // Windows refuses anything longer
         RefreshSetup();
+    }
+
+    async void CheckForUpdate()
+    {
+        if (!checking && Updates.Due(Settings.CheckUpdates, update.Next, DateTime.UtcNow))
+        {
+            checking = true;
+            string answer = await Task.Run(() => Updates.Ask()); // even finding a proxy stays off the window's thread
+            update = Updates.After(update, answer, DateTime.UtcNow);
+            Updates.Save(update);
+            checking = false;
+        }
+        ShowUpdate();
+    }
+
+    void ShowUpdate()
+    {
+        string version = Updates.Ready(Settings.CheckUpdates, update.Tag, Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
+        Find<FrameworkElement>("UpdateCard").Visibility = version == null ? Visibility.Collapsed : Visibility.Visible;
+        if (version != null) Find<TextBlock>("UpdateText").Text = L.T("Ramble {0} is ready", version);
     }
 
     void ShowUsage()
@@ -2778,6 +2908,29 @@ static class Tests
     }
 
     // Every word the window or the code can show, against what each language has.
+    static void CheckUpdates(DateTime now)
+    {
+        Check("versions are compared as numbers", Updates.Ready(true, "v1.10.0", "1.9.0") == "1.10.0" && Updates.Ready(true, "v2.0.0", "1.99.99") == "2.0.0" && Updates.Ready(true, "v1.9.0", "1.10.0") == null);
+        Check("the notice goes once you have updated", Updates.Ready(true, "v1.8.0", "1.7.0") == "1.8.0" && Updates.Ready(true, "v1.8.0", "1.8.0") == null && Updates.Ready(true, "v1.8.0", "1.8.1") == null);
+        Check("only v and three numbers is a version", new[] { null, "", "1.8.0", "V1.8.0", "v1.8", "v1.8.0.1", "v1.8.0-beta", "v1.8.0\n", " v1.8.0", "v1..0", "v1.8.9999999999", "v\u0661.8.0" }.All(t => Updates.Number(t) == null));
+        Check("switched off there is no notice and no asking", Updates.Ready(false, "v1.8.0", "1.7.0") == null && !Updates.Due(false, DateTime.MinValue, now));
+        Check("it asks when never asked, after a day, or if the clock went back", Updates.Due(true, DateTime.MinValue, now) && Updates.Due(true, now, now)
+            && !Updates.Due(true, now.AddMinutes(1), now) && !Updates.Due(true, now.AddDays(1), now) && Updates.Due(true, now.AddDays(2), now));
+        var known = new Updates.Check { Tag = "v1.8.0" };
+        var good = Updates.After(known, "{\"tag_name\":\"v1.9.0\",\"html_url\":\"https://example.com\"}", now);
+        Check("an answer is kept for a day", good.Tag == "v1.9.0" && good.Next == now.AddDays(1));
+        Check("a failure keeps what was known and waits an hour", new[] { null, "", "<html>", "[]", "null", "{", "{\"message\":\"rate limit\"}", "{\"tag_name\":5}", "{\"tag_name\":\"v9\"}" }
+            .Select(a => Updates.After(known, a, now)).All(c => c.Tag == "v1.8.0" && c.Next == now.AddHours(1)));
+        string home = Settings.Dir, temp = Path.Combine(Path.GetTempPath(), "ramble-test-" + Guid.NewGuid().ToString("N"));
+        Settings.UseForTest(Directory.CreateDirectory(temp).FullName);
+        bool fresh = Settings.CheckUpdates && Updates.Load().Tag == null && Updates.Load().Next == DateTime.MinValue;
+        File.WriteAllLines(Settings.At("latest.txt"), new[] { "soon", "http://example.com" });
+        File.WriteAllText(Settings.At("updates.txt"), "?");
+        Check("on for a new user, and a damaged file is forgotten", fresh && Settings.CheckUpdates && Updates.Load().Tag == null && Updates.Load().Next == DateTime.MinValue);
+        Settings.UseForTest(home);
+        Directory.Delete(temp, true);
+    }
+
     static void CheckLanguages()
     {
         var english = new HashSet<string>(Settings.Languages.Concat(Settings.Styles).Concat(Settings.StyleNotes).Concat(Settings.Tones).Concat(Settings.ToneNotes));
@@ -3008,6 +3161,8 @@ static class Tests
         Settings.Used("Japanese");
         Settings.Used("Welsh");
         Settings.AppLanguage = "de";
+        Settings.CheckUpdates = false;
+        Updates.Save(new Updates.Check { Next = noon.ToUniversalTime(), Tag = "v1.8.0" });
         File.WriteAllText(Settings.At("failed01.wav"), "");
         File.WriteAllText(Settings.At("failed.wav"), "");
         Check("the key is not readable on disk", !File.ReadAllText(Settings.At("key.dat")).Contains("secret"));
@@ -3017,6 +3172,7 @@ static class Tests
         Check("the new folder is remembered after a restart", Settings.FindDir() == Settings.Dir);
         Check("languages, style, tone and both switches are saved and moved too", Settings.Language == "Welsh" && Settings.Style == "Notes" && Settings.Tone == "Friendly" && !Settings.ShowHints && !Settings.ShowLabels && Settings.AppLanguage == "de"
             && Settings.Recent.Length == 4 && Settings.Recent[0] == "Welsh" && Settings.Recent[1] == "Japanese");
+        Check("the update switch and the last check are moved too", !Settings.CheckUpdates && Updates.Load().Tag == "v1.8.0" && Updates.Load().Next == noon.ToUniversalTime());
         Settings.UseForTest(old);
         Directory.CreateDirectory(old);
         File.WriteAllText(Settings.At("language.txt"), "Klingon");
@@ -3095,6 +3251,7 @@ static class Tests
         Directory.Delete(temp, true);
         Settings.UseForTest(home);
 
+        CheckUpdates(noon.ToUniversalTime());
         CheckLanguages();
         Check("no prompt has a gap left in it", pairs.Select(p => p.Text).Concat(new[] { Groq.Prompt("As spoken", "None", "Welsh") }).All(p => !p.Contains("{") && !p.Contains("}")));
         string window;

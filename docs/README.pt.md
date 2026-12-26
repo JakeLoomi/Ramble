@@ -83,6 +83,7 @@ O número do Ramble é uma estimativa nossa: 200 gravações por dia com cerca d
 - O Ramble só ouve enquanto você dita.
 - Seu áudio, o texto dele e as palavras do seu dicionário vão para a [Groq](https://console.groq.com/docs/your-data), e para mais nenhum lugar.
 - Sua chave e seu histórico ficam no seu computador, criptografados. Configurações, contagem de uso e dicionário são texto simples.
+- Uma vez por dia, o Ramble pergunta ao GitHub o número da versão mais recente, sem chave nem identificador. Você pode desativar **Procurar atualizações** nas Configurações.
 - As gravações são apagadas depois de transcritas. Se uma falhar, ela é guardada sem criptografia para você recuperar pelo ícone ao lado do relógio.
 
 ## Compilar

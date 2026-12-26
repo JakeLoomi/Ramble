@@ -44,6 +44,9 @@ struct SettingsPage: View {
         Row(T("Setup guide"), T("How Ramble works, and how to get a key")) {
             TextButton(text: T("Open")) { place.setUp(0) }.accessibilityLabel(T("Open setup guide"))
         }
+        Row(T("Check for updates"), T("Asks GitHub once a day. Nothing about you is sent")) {
+            Switch(name: T("Check for updates"), on: Binding(get: { dictation.checkUpdates }, set: { dictation.setCheckUpdates($0) }))
+        }
         Row("Ramble", T("Version {0}", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")) {
             TextButton(text: T("See releases")) { openURL(URL(string: "https://github.com/JakeLoomi/Ramble/releases")!) }
         }

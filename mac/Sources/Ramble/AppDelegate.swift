@@ -40,6 +40,10 @@ import SwiftUI
             open()
         }
         if !dictation.ready { dictation.openSetup() }
+        // A minute after starting, then whenever a day has passed.
+        Task {
+            while (try? await Task.sleep(for: .seconds(60))) != nil { await dictation.checkForUpdate() }
+        }
     }
 
     func applicationWillTerminate(_ notification: Notification) { dictation.quitting() }

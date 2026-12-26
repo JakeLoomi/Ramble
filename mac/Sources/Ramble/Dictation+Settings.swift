@@ -57,6 +57,8 @@ extension Dictation {
         L.code = appLanguage
         (style, tone) = Choices.saved(style: saved.string(forKey: "style"), tone: saved.string(forKey: "tone"))
         showHints = saved.object(forKey: "showHints") as? Bool ?? true
+        checkUpdates = saved.object(forKey: "checkUpdates") as? Bool ?? true
+        updates = Updates(next: saved.object(forKey: "updateNext"), latest: saved.object(forKey: "latestVersion"))
         labels.always = saved.object(forKey: "showLabels") as? Bool ?? true
         if let l = saved.string(forKey: "language"), Choices.languages.contains(l) { language = l }
         recent = Choices.recent(used: saved.stringArray(forKey: "recent") ?? [], chosen: language)
@@ -125,6 +127,28 @@ extension Dictation {
         appLanguage = code
         showChoice() // the bar too, if it is up
         reload()
+    }
+
+    // ---- updates
+
+    /// The newer version to offer, if there is one.
+    var newVersion: String? { updates.ready(on: checkUpdates, current: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) }
+
+    func setCheckUpdates(_ on: Bool) {
+        checkUpdates = on
+        UserDefaults.standard.set(on, forKey: "checkUpdates")
+        updates.next = .distantPast // switched on, it asks straight away
+        Task { await checkForUpdate() }
+    }
+
+    func checkForUpdate() async {
+        guard !checking, updates.due(on: checkUpdates) else { return }
+        checking = true
+        defer { checking = false }
+        let answer = await Updates.ask()
+        updates = updates.after(answer)
+        UserDefaults.standard.set(updates.next, forKey: "updateNext")
+        UserDefaults.standard.set(updates.latest, forKey: "latestVersion")
     }
 
     // ---- History, dictionary and usage
