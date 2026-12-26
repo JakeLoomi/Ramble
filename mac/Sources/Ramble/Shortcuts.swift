@@ -10,6 +10,7 @@ struct Shortcut: Codable, Equatable {
     static let exact = Shortcut(key: UInt32(kVK_ANSI_W), modifiers: UInt32(controlKey | optionKey))
     static let translate = Shortcut(key: UInt32(kVK_ANSI_T), modifiers: UInt32(controlKey | optionKey))
     static let tab = Shortcut(key: UInt32(kVK_Tab), modifiers: 0)
+    static let shiftTab = Shortcut(key: UInt32(kVK_Tab), modifiers: UInt32(shiftKey))
     static let open = Shortcut(key: UInt32(kVK_ANSI_R), modifiers: UInt32(controlKey | optionKey))
     static let escape = Shortcut(key: UInt32(kVK_Escape), modifiers: 0)
 

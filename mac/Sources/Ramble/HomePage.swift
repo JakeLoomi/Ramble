@@ -42,13 +42,8 @@ struct HomePage: View {
 
     private var choices: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(T("Write for")).fontWeight(.semibold)
-                Spacer(minLength: 0)
-                Text(T(Shared.app.styles.first { $0.name == dictation.style }!.note)).note()
-            }
-            .padding(.trailing, 4)
-            Flow(gap: 4, lineGap: 5) { ForEach(Choices.styles, id: \.self, content: chip) }
+            row(T("Write for"), Shared.app.styles, chosen: dictation.style) { dictation.use(style: $0) }
+            row(T("Tone"), Shared.app.tones, chosen: dictation.tone) { dictation.use(tone: $0) }
             HStack(spacing: 12) {
                 Text(T("Translate into")).fontWeight(.semibold)
                 Spacer(minLength: 0)
@@ -60,10 +55,20 @@ struct HomePage: View {
         .card()
     }
 
-    private func chip(_ style: String) -> some View {
-        let current = dictation.style == style
-        return Button { dictation.use(style: style) } label: {
-            Text(T(style)).font(.system(size: 13)).padding(.horizontal, 8).frame(height: 28)
+    /// A heading, what the chosen one does, and a chip for each.
+    @ViewBuilder private func row(_ heading: String, _ all: [Shared.App.Style], chosen: String, use: @escaping (String) -> Void) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(heading).fontWeight(.semibold)
+            Spacer(minLength: 0)
+            Text(T(all.first { $0.name == chosen }!.note)).note()
+        }
+        .padding(.trailing, 4)
+        Flow(gap: 4, lineGap: 5) { ForEach(all, id: \.name) { chip($0.name, current: $0.name == chosen, use: use) } }
+    }
+
+    private func chip(_ name: String, current: Bool, use: @escaping (String) -> Void) -> some View {
+        Button { use(name) } label: {
+            Text(T(name)).font(.system(size: 13)).padding(.horizontal, 8).frame(height: 28)
         }
         .buttonStyle(current ? Filled(fill: .shared("Accent"), over: .shared("Accent"), ink: .black) : Filled())
         .pointerStyle(.link)

@@ -1,6 +1,6 @@
 # Ramble for Mac
 
-Press Control + Option + D, talk, and press it again. Tidied text is copied, and pasted for you in apps where macOS allows it. Control + Option + W keeps it word for word, and Control + Option + T translates it. Tab changes the style or language while you talk, and Control + Option + R opens Ramble. The window has your history, dictionary, limits and settings, and matches the Windows app. You need macOS 15 or later and a free [Groq](https://console.groq.com/keys) key.
+Press Control + Option + D, talk, and press it again. Tidied text is copied, and pasted for you in apps where macOS allows it. Control + Option + W keeps it word for word, and Control + Option + T translates it. Tab changes the style or language while you talk, Shift + Tab changes the tone, and Control + Option + R opens Ramble. The window has your history, dictionary, limits and settings, and matches the Windows app. You need macOS 15 or later and a free [Groq](https://console.groq.com/keys) key.
 
 ## Install
 
@@ -32,7 +32,7 @@ You need Xcode.
 - **Your key** is in Keychain. **History** (the last 500) is one encrypted file beside the recordings, and its key is in Keychain too. **Recordings** are deleted once transcribed. If one fails it's kept, unencrypted, in `~/Library/Application Support/Ramble/Recordings`, and the menu bar icon can retry or delete it.
 - **Long dictations** are sent in 10 minute parts, cut at a pause, up to an hour.
 - **Free limits** are about 4 hours of talking or 200 recordings a day, set by Groq. Limits shows what is left of those and of AI tidying, by Groq's count, and how long you have talked on this Mac.
-- **Different from Windows:** text is always copied, and only pasted where macOS allows it. Tab and Esc can't be changed, dropdowns open the Mac's own menu, and the storage folder can be opened but not moved.
+- **Different from Windows:** text is always copied, and only pasted where macOS allows it. Tab, Shift + Tab and Esc can't be changed, dropdowns open the Mac's own menu, and the storage folder can be opened but not moved.
 - **Signing:** `build.sh` uses your Apple Development certificate if you have one, so permissions should survive a rebuild. It contains your name. Use `SIGN_AS=- ./build.sh` for a build to share.
 
 ## Where things are

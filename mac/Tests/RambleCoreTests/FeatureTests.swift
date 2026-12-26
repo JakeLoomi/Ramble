@@ -12,7 +12,28 @@ private func scratch() -> URL { FileManager.default.temporaryDirectory.appending
         #expect(Choices.used("French", recent: ["Welsh", "Spanish", "English", "French"]) == ["French", "Welsh", "Spanish", "English"])
     }
     @Test func goesRound() {
-        #expect(Choices.next(after: "Concise", in: Choices.styles) == "As spoken" && Choices.next(after: "As spoken", in: Choices.styles) == "Email")
+        #expect(Choices.next(after: "Notes", in: Choices.styles) == "As spoken" && Choices.next(after: "As spoken", in: Choices.styles) == "Email")
+    }
+    @Test func goesRoundTheTones() {
+        #expect(Choices.tones == ["None", "Professional", "Friendly", "Concise"] && Choices.next(after: "Concise", in: Choices.tones) == "None")
+    }
+    @Test func carriesOverWhatWasSaved() {
+        #expect(Choices.saved(style: nil, tone: nil) == ("As spoken", "None"))
+        #expect(Choices.saved(style: "Email", tone: nil) == ("Email", "None"))
+        #expect(Choices.saved(style: "Concise", tone: nil) == ("As spoken", "Concise"))
+        #expect(Choices.saved(style: "Notes", tone: "Friendly") == ("Notes", "Friendly"))
+        #expect(Choices.saved(style: "Shouty", tone: "Shouty") == ("As spoken", "None"))
+        #expect(Choices.saved(style: "Email", tone: "My tone") == ("Email", "None")) // its name while this was being tested
+    }
+    @Test func hiddenLabelsShowForOneRecording() {
+        var labels = Labels()
+        #expect(labels.shown)
+        labels.always = false
+        #expect(!labels.shown)
+        labels.changed()
+        #expect(labels.shown && !labels.always)
+        labels.started()
+        #expect(!labels.shown)
     }
     @Test func keepsTheModeWithTheRecording() throws {
         let recordings = Recordings(folder: scratch())

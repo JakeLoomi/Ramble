@@ -4,8 +4,8 @@ import Testing
 
 /// The same examples the Windows app is tested with, from shared/examples.json.
 struct Examples: Decodable {
-    struct Edit: Decodable, Sendable { let style: String, said: String, edited: String, believe: Bool }
-    struct Length: Decodable, Sendable { let style: String, said: Int, edited: Int, believe: Bool }
+    struct Edit: Decodable, Sendable { let style: String, tone: String, said: String, edited: String, believe: Bool }
+    struct Length: Decodable, Sendable { let style: String, tone: String, said: Int, edited: Int, believe: Bool }
     let clean: [[String]], wordForWord: [[String]], leftAlone: [[String]], edits: [Edit], lengths: [Length]
     static let all: Examples = Shared.load("examples")
 }
@@ -18,19 +18,32 @@ struct Examples: Decodable {
 }
 
 @Suite struct EditingTests {
-    @Test(arguments: Examples.all.edits) func judges(_ c: Examples.Edit) { #expect(Editing.looksLikeAnEdit(said: c.said, edited: c.edited, style: c.style) == c.believe) }
-    @Test(arguments: Examples.all.lengths) func judgesLength(_ c: Examples.Length) { #expect(Editing.looksLikeAnEdit(said: c.said, edited: c.edited, style: c.style) == c.believe) }
+    @Test(arguments: Examples.all.edits) func judges(_ c: Examples.Edit) { #expect(Editing.looksLikeAnEdit(said: c.said, edited: c.edited, style: c.style, tone: c.tone) == c.believe) }
+    @Test(arguments: Examples.all.lengths) func judgesLength(_ c: Examples.Length) { #expect(Editing.looksLikeAnEdit(said: c.said, edited: c.edited, style: c.style, tone: c.tone) == c.believe) }
     @Test func tidiesTheAnswer() { #expect(Editing.tidyAnswer("<transcript>One  \nTwo</transcript>\n") == "One\nTwo") }
     @Test func everyPromptIsComplete() {
-        let prompts = Shared.app.styles.map { Editing.prompt(style: $0.name) } + [Editing.prompt(language: "Welsh")]
-        #expect(Set(prompts).count == 7 && prompts.allSatisfy { !$0.contains("{") && !$0.contains("}") && !$0.contains("\\") })
-        #expect(prompts[1..<6].allSatisfy { $0.contains("Leave nothing out") } && !prompts[0].contains("Leave nothing out"))
+        let pairs = Choices.styles.flatMap { style in Choices.tones.map { tone in Editing.prompt(style: style, tone: tone) } }
+        let prompts = pairs + [Editing.prompt(language: "Welsh")]
+        #expect(pairs.count == 20 && Set(prompts).count == 21)
+        #expect(prompts.allSatisfy { !$0.contains("{") && !$0.contains("}") && !$0.contains("\\") })
+        #expect(pairs.dropFirst().allSatisfy { $0.contains("Leave nothing out") && $0.contains("- Layout: ") && $0.contains("- Wording: ") })
+        #expect(Editing.prompt(style: "Email", tone: "Friendly", language: "Welsh") == Editing.prompt(language: "Welsh"))
+    }
+    @Test func asSpokenWithNoToneOnlyTidies() {
+        let plain = Editing.prompt()
+        #expect(plain.contains("their wording") && !plain.contains("Wording:") && !plain.contains("Leave nothing out"))
+    }
+    @Test func noToneKeepsYourWordingInEveryStyle() {
+        for style in Choices.styles.dropFirst() {
+            let prompt = Editing.prompt(style: style)
+            #expect(prompt.contains("Keep their words and their level of formality") && !prompt.contains("Reword every sentence"))
+        }
     }
     @Test func britishSpellingGoesByRegion() {
         #expect(Editing.isBritish(language: "en-GB", region: "GB") && Editing.isBritish(language: "en-US", region: "AU"))
         #expect(!Editing.isBritish(language: "en-GB", region: "US") && !Editing.isBritish(language: "fr-FR", region: "FR") && !Editing.isBritish(language: nil, region: "GB"))
         func asks(_ spoken: String, _ language: String?, _ british: Bool = true) -> Bool {
-            Editing.system(style: "Email", language: language, spoken: spoken, words: [], british: british).contains("The speaker is British")
+            Editing.system(style: "Email", tone: "None", language: language, spoken: spoken, words: [], british: british).contains("The speaker is British")
         }
         #expect(asks("English", nil) && asks("French", "English") && !asks("English", "French") && !asks("French", nil) && !asks("English", nil, false))
     }
@@ -211,7 +224,19 @@ struct Examples: Decodable {
     @Test func saysWhenTheStyleWasMissed() async throws {
         Fake.answers = [heard, (429, [:], ""), (429, [:], ""), (429, [:], "")]
         let written = try await recordings.write(record(), using: groq, style: "Email")
-        #expect(written?.styleless == "Free limit reached. Typed without your style")
+        #expect(written?.styleless == "Free limit reached. Typed without your style or tone")
+    }
+
+    @Test func aToneAloneIsMissedToo() async throws {
+        Fake.answers = [heard, (429, [:], ""), (429, [:], ""), (429, [:], "")]
+        let written = try await recordings.write(record(), using: groq, tone: "Friendly")
+        #expect(written?.styleless == "Free limit reached. Typed without your style or tone")
+    }
+
+    @Test func sendsTheTone() async throws {
+        Fake.answers = [heard, edited("Let's meet Friday.")]
+        _ = try await recordings.write(record(), using: groq, style: "Message", tone: "Professional")
+        #expect(Fake.asked[1].body.contains("one block with no blank lines") && Fake.asked[1].body.contains("write to a client or customer"))
     }
 
     @Test func sendsSpellingsAndTheSpokenLanguage() async throws {

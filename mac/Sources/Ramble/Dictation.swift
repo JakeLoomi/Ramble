@@ -18,6 +18,11 @@ import RambleCore
 
     // ---- the choices, saved as they change
     var style = Choices.styles[0]
+    var tone = Choices.tones[0]
+    /// The line of shortcuts under the bar.
+    var showHints = true
+    /// The style and tone above the bar.
+    var labels = Labels()
     var language = Choices.defaultLanguage()
     var recent: [String] = []
     var appLanguage = "en"
@@ -55,9 +60,10 @@ import RambleCore
     @ObservationIgnored private lazy var bar = Bar(
         cancel: { [unowned self] in cancel() },
         finish: { [unowned self] in if session.mode == .listening { toggle(writing) } },
-        chosen: { [unowned self] in pick($0) })
+        chosen: { [unowned self] in pick($0, $1) })
     @ObservationIgnored private var escape: UInt32?
     @ObservationIgnored private var tab: UInt32?
+    @ObservationIgnored private var shiftTab: UInt32?
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var parts = Parts()
     @ObservationIgnored private var sent: [Part] = []
@@ -65,7 +71,7 @@ import RambleCore
     @ObservationIgnored private var inFlight: Set<String> = []
 
     private struct Part {
-        let file: URL, style: String, language: String
+        let file: URL, style: String, tone: String, language: String
         let text: Task<Recordings.Written?, any Error>
     }
 
@@ -105,11 +111,13 @@ import RambleCore
             return
         }
         parts = Parts()
+        labels.started()
         sent = []
         if how == .translate { useRecent(language) }
         // Only while listening, so Esc and Tab are normal the rest of the time.
         escape = HotKeys.add(.escape) { [unowned self] in cancel() }
         if how != .exact { tab = HotKeys.add(.tab) { [unowned self] in nextChoice() } }
+        if how == .ramble { shiftTab = HotKeys.add(.shiftTab) { [unowned self] in nextTone() } }
         bar.listening()
         showChoice()
         let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
@@ -136,8 +144,10 @@ import RambleCore
         timer = nil
         HotKeys.remove(escape)
         HotKeys.remove(tab)
+        HotKeys.remove(shiftTab)
         escape = nil
         tab = nil
+        shiftTab = nil
     }
 
     func cancel() {
@@ -158,18 +168,18 @@ import RambleCore
         countFailed()
     }
 
-    /// Sends one recording off, with the style and language showing now.
+    /// Sends one recording off, with the style, tone and language showing now.
     private func part(_ file: URL) -> Part {
         inFlight.insert(file.lastPathComponent)
-        let style = style, language = language
-        return Part(file: file, style: style, language: language, text: Task { try await write(file, style: style, language: language) })
+        let style = style, tone = tone, language = language
+        return Part(file: file, style: style, tone: tone, language: language, text: Task { try await write(file, style: style, tone: tone, language: language) })
     }
 
     /// One recording to text, noting it in History.
-    private func write(_ file: URL, style: String, language: String) async throws -> Recordings.Written? {
+    private func write(_ file: URL, style: String, tone: String, language: String) async throws -> Recordings.Written? {
         guard let key else { throw GroqError(message: T("Groq rejected the API key")) }
         defer { reloadFigures() }
-        guard var written = try await recordings.write(file, using: Groq(key: key, usage: usage), style: style, language: language, words: dictionary.load(), usage: usage)
+        guard var written = try await recordings.write(file, using: Groq(key: key, usage: usage), style: style, tone: tone, language: language, words: dictionary.load(), usage: usage)
         else { return nil }
         lastText = written.text
         let saved = addToHistory(written.text)
@@ -199,7 +209,7 @@ import RambleCore
             for n in 0..<(i == all.count - 1 ? 1 : 2) {
                 error = nil
                 do {
-                    let written = try await n == 0 ? part.text.value : write(part.file, style: part.style, language: part.language)
+                    let written = try await n == 0 ? part.text.value : write(part.file, style: part.style, tone: part.tone, language: part.language)
                     if let why = written?.untranslated { problem = why } else if let written { texts.append(written.text) }
                     styleless = written?.styleless ?? styleless
                     break
@@ -233,7 +243,7 @@ import RambleCore
         var texts: [String] = [], problem: String?
         for file in waiting {
             do {
-                let written = try await write(file, style: style, language: language)
+                let written = try await write(file, style: style, tone: tone, language: language)
                 if let why = written?.untranslated { problem = problem ?? why } else if let written { texts.append(written.text) }
             } catch { problem = problem ?? Groq.friendly(error) }
         }
@@ -261,27 +271,45 @@ import RambleCore
     /// Quitting while listening is a cancel. Quitting while thinking leaves the recording to retry.
     func quitting() { cancel() }
 
-    // ---- the style or language above the bar
+    // ---- the style, tone or language above the bar
 
-    /// Picked from the list, or from a window.
-    private func pick(_ value: String) {
-        if writing == .translate { use(language: value) } else { use(style: value) }
+    /// Picked from one of the lists.
+    private func pick(_ kind: BarState.Choice.Kind, _ value: String) {
+        switch kind {
+        case .style: use(style: value)
+        case .tone: use(tone: value)
+        case .language: use(language: value)
+        }
     }
 
     /// Tab goes round the styles, or the recent languages without reordering them.
     private func nextChoice() {
         guard session.mode == .listening, writing != .exact else { return }
         if writing == .translate { language = Choices.next(after: language, in: recent) } else { style = Choices.next(after: style, in: Choices.styles) }
+        labels.changed()
         saveChoices()
         showChoice()
+    }
+
+    /// Shift + Tab goes round the tones.
+    private func nextTone() {
+        guard session.mode == .listening, writing == .ramble else { return }
+        labels.changed()
+        use(tone: Choices.next(after: tone, in: Choices.tones))
     }
 
     func showChoice() {
         guard session.mode == .listening, writing != .exact else { return }
         if writing == .translate {
-            bar.offer(BarState.Choice(heading: T("Translate into"), value: language, few: recent, all: sortedLanguages))
+            bar.offer([BarState.Choice(id: .language, heading: T("Translate into"), value: language, few: recent, all: sortedLanguages)],
+                      hints: showHints ? [BarState.Hint(keys: .tab, does: T("language"))] : [])
         } else {
-            bar.offer(BarState.Choice(heading: T("Write for"), value: style, few: Choices.styles, all: nil))
+            var hints = [BarState.Hint(keys: .tab, does: T("style"))]
+            if shiftTab != nil { hints.append(BarState.Hint(keys: .shiftTab, does: T("tone"))) }
+            bar.offer(labels.shown ? [
+                BarState.Choice(id: .style, heading: T("Write for"), value: style, few: Choices.styles),
+                BarState.Choice(id: .tone, heading: T("Tone"), value: tone, few: Choices.tones),
+            ] : [], hints: showHints ? hints : [])
         }
     }
 }

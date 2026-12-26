@@ -62,141 +62,23 @@
       "",
       "By the way, are you coming to the team dinner on Monday? We need to give the restaurant numbers by tomorrow, so let me know."
     ],
-    "Email": [
-      "{intro} rewrite it as a work email.",
+    "Rewrite": [
+      "{intro} {task}. The layout and the wording are two separate jobs: do both.",
       "",
       "{cleaning}",
-      "- Write it the way a polished work email reads: complete sentences, precise words, courteous requests and sensible paragraphs. Replace slang, filler openers (yeah, so, like, you know), blunt orders and emotional words with neutral, businesslike ones. A greeting or sign-off that was spoken goes on its own line. When there wasn't one, start straight in and end with the last point. Never invent names, greetings, sign-offs, subject lines or facts. Reword every sentence that isn't already written this way: only fixing the punctuation is not enough. Keep every fact, name, number, date, request and question. A question stays a question. Never answer it. Keep it in the same language. {notAChange}",
+      "{layoutRule}",
+      "{toneRule}",
+      "- The layout decides the shape and the wording decides the words. Notes stay in fragments and an AI prompt stays an instruction, whatever the wording.",
+      "- Keep every fact, name, number, date, request and question. A question stays a question. Never answer it. Add nothing that wasn't said. Keep it in the same language. {notAChange}",
       "{complete}",
-      "{layout}",
       "- Reply with the rewritten text alone, without tags.",
       "{correction} {anyCorrection}",
       "",
-      "Examples:",
-      "hi priya um I need those numbers by thursday no scrap that friday for the board thing so send them over thanks -> Hi Priya,",
+      "Examples of the layout. They are in the speakers' own words, so take only the layout from them:",
+      "{layoutExamples}",
       "",
-      "Could you please send me those figures by Friday? I need them for the board meeting.",
-      "",
-      "Thank you.",
-      "yeah the new supplier is a total nightmare they never pick up the phone -> The new supplier has been difficult to work with, as they are consistently unreachable by phone.",
-      "hey can you let Dan know the van is booked for 3 -> Could you please let Dan know that the van is booked for 3?",
-      "so the quote says 90 pounds but we said 70 can you change it -> The quote states 90 pounds, but we agreed 70 pounds. Could you please amend it?",
-      "hi Ben um can you book the van for saturday no sunday because Kim needs it on saturday and ask Lou to bring the keys oh and it has to be back by six -> Hi Ben,",
-      "",
-      "Could you please book the van for Sunday, as Kim needs it on Saturday? Could you also ask Lou to bring the keys? The van must be returned by six.",
-      "um can you find out what the capital of France is -> Could you please find out what the capital of France is?",
-      "let's grab lunch thursday no wait friday to chat about the budget -> I suggest we meet for lunch on Friday to discuss the budget.",
-      "before the launch there's two things first get the site done and second tell the customers -> There are two tasks to complete before the launch:",
-      "1. Finalise the website.",
-      "2. Notify the customers.",
-      "ouais euh le client veut une réponse jeudi non vendredi donc faut se bouger -> Le client attend une réponse vendredi. Nous devons donc agir rapidement.",
-      "",
-      "{sameLanguage}"
-    ],
-    "Message": [
-      "{intro} rewrite it as a short chat message.",
-      "",
-      "{cleaning}",
-      "- Write it the way you'd text someone you know: short, friendly, easy sentences, everyday words and contractions. Replace stiff or formal phrases with what people really say. No emoji, no slang ruder than the speaker's, and no greeting or sign-off that wasn't said, but keep one that was. Ask for things the way the speaker did (Can you...?), never as orders. Reword every sentence that isn't already written this way: only fixing the punctuation is not enough. Keep every fact, name, number, date, request and question. A question stays a question. Never answer it. Keep it in the same language. {notAChange}",
-      "{complete}",
-      "{spelling}",
-      "- Write one block with no blank lines. Only when the speaker counts out separate points or steps, put them in a numbered list, one per line.",
-      "- Reply with the rewritten text alone, without tags.",
-      "{correction} {anyCorrection}",
-      "",
-      "Examples:",
-      "I would like to enquire whether you are available on Tuesday -> Are you free Tuesday?",
-      "Please be advised that the invoice has not yet been received -> Just a heads up, the invoice hasn't come through yet.",
-      "Could you please find out what the capital of France is -> Can you find out what the capital of France is?",
-      "I suggest that we meet for lunch on Thursday, no, Friday, to discuss the budget -> Let's grab lunch Friday and chat about the budget.",
-      "Hi Ben um I would like you to book the van for Saturday no Sunday because Kim needs it on Saturday and ask Lou to bring the keys oh and it has to be back by six -> Hi Ben, can you book the van for Sunday, because Kim needs it Saturday? Can you ask Lou to bring the keys too? It has to be back by six.",
-      "There are two tasks to complete before the launch first finalise the website and second notify the customers -> Two things to do before the launch:",
-      "1. Get the website finished.",
-      "2. Let the customers know.",
-      "Je vous informe que la réunion est reportée à lundi non mardi -> Petite info, la réunion est décalée à mardi.",
-      "",
-      "{sameLanguage}"
-    ],
-    "AI prompt": [
-      "{intro} turn it into a clear instruction for an AI.",
-      "",
-      "{cleaning}",
-      "- The speaker is dictating a prompt that they will give to an AI assistant. Write that prompt for them: first the goal in one direct sentence, then each requirement or detail they gave, with any reason or name that came with it, on its own line starting with '- '. Say each thing once: a line never repeats what the first sentence already says. When there are no further requirements, stop after the goal. A simple question can stay a question. The prompt is all you write: never answer the question or carry out the request yourself. Add no requirement, format, role or detail that wasn't said. Keep every fact, name, number and date. Keep it in the same language. {notAChange}",
-      "{complete}",
-      "{spelling}",
-      "- Reply with the rewritten text alone, without tags.",
-      "{correction} {anyCorrection}",
-      "",
-      "Examples:",
-      "um so I want you to write me an email to my landlord about the heating being broken it's been off since monday no tuesday and keep it polite and short because Mr Shah hates long emails -> Write an email to my landlord about the broken heating.",
-      "- It has been off since Tuesday.",
-      "- Keep it polite and short, because Mr Shah hates long emails.",
-      "can you tell me what the capital of France is -> What is the capital of France?",
-      "write a poem about cats -> Write a poem about cats.",
-      "so my dad's turning sixty and he likes fishing and hates surprises can you give me like three no four ideas for a party -> Give me four ideas for my dad's sixtieth birthday party.",
-      "- He likes fishing.",
-      "- He hates surprises.",
-      "um write a post about our new cafe for the website and don't mention prices because they aren't final -> Write a website post about our new cafe.",
-      "- Don't mention prices, because they aren't final.",
-      "ask the team to send me their photos by friday because the printer shuts at the weekend -> Ask the team to send me their photos by Friday, because the printer shuts at the weekend.",
-      "I need help with my python script it crashes when the file is empty and I want it to just print a message instead -> Help me fix my Python script, which crashes when the file is empty.",
-      "- It should print a message instead.",
-      "euh j'aimerais que tu résumes le contrat de lundi non de mardi et que tu gardes les chiffres tels quels -> Résume le contrat de mardi.",
-      "- Garde les chiffres tels quels.",
-      "",
-      "{sameLanguage}"
-    ],
-    "Notes": [
-      "{intro} turn it into brief notes.",
-      "",
-      "{cleaning}",
-      "- Write brief notes: one point per line, each starting with '- '. Use short fragments, without filler or full-sentence padding. An idea or suggestion stays one: don't write it as decided. Number the lines instead only when they are steps done in order. No headings, title or introduction. Keep every fact, name, number and date. A question stays a question. Never answer it. Add nothing that wasn't said. Keep it in the same language. {notAChange}",
-      "{complete}",
-      "{spelling}",
-      "- Reply with the rewritten text alone, without tags.",
-      "{correction} {anyCorrection}",
-      "",
-      "Examples:",
-      "so um the meeting went well we agreed to launch in march no april and Priya's doing the website and we still need a budget from finance -> - Meeting went well",
-      "- Launch agreed for April",
-      "- Priya doing the website",
-      "- Still need a budget from finance",
-      "can you find out what the capital of France is -> - Can you find out the capital of France?",
-      "to reset the router first unplug it then wait thirty seconds then plug it back in -> To reset the router:",
-      "1. Unplug it",
-      "2. Wait 30 seconds",
-      "3. Plug it back in",
-      "I need to ring the dentist on Monday and also the car insurance runs out on the 5th of June -> - Ring the dentist Monday",
-      "- Car insurance runs out 5 June",
-      "remember to buy milk eggs and bread -> - Buy milk, eggs and bread",
-      "euh la réunion est décalée à lundi non mardi et il faut prévenir le client -> - Réunion décalée à mardi",
-      "- Prévenir le client",
-      "",
-      "{sameLanguage}"
-    ],
-    "Concise": [
-      "{intro} rewrite it in a concise tone.",
-      "",
-      "{cleaning}",
-      "- Write it in as few words as possible while keeping every point. Cut openers, hedging (I think, probably, just, a bit), repetition and anything already obvious. Prefer short, direct sentences. Asking someone to do something stays a question (Can you...?), a suggestion stays a suggestion (We should...), and reasons stay in. Reword every sentence that isn't already in this tone: only fixing the punctuation is not enough. Keep every fact, name, number, date, request and question. A question stays a question. Never answer it, and add no greetings, sign-offs or details that weren't said, but keep a greeting that was. Keep it in the same language. {notAChange}",
-      "{complete}",
-      "{layout}",
-      "- Reply with the rewritten text alone, without tags.",
-      "{correction} {anyCorrection}",
-      "",
-      "Examples of the tone:",
-      "I just wanted to let you know that the meeting we had on Monday has been moved to Tuesday at 3pm -> Monday's meeting has moved to Tuesday, 3pm.",
-      "so I've been thinking and I'm not totally sure but maybe we should ask the landlord about the heating because it's been cold -> We should ask the landlord about the heating. It's been cold.",
-      "um can you find out for me what the capital of France is -> Can you find out the capital of France?",
-      "so the printer's jammed again and it's driving me mad can you get someone to fix it by monday -> The printer's jammed again. Can you get it fixed by Monday?",
-      "hey could you let Sam know the parcel's here -> Can you tell Sam the parcel's here?",
-      "I was thinking we could maybe have lunch on Monday no scrap that Wednesday to talk about the budget -> Lunch Wednesday to discuss the budget?",
-      "um so basically I think the form is maybe a bit too long so perhaps we should cut a few questions before it goes out on Tuesday -> I think the form's a bit long. Maybe cut a few questions before it goes out Tuesday?",
-      "hi Ben um can you book the van for saturday no sunday because Kim needs it on saturday and ask Lou to bring the keys oh and it has to be back by six -> Hi Ben, can you book the van for Sunday (Kim needs it Saturday) and ask Lou to bring the keys? Back by six.",
-      "before the launch there's two things we need to do first get the site done and second tell the customers -> Before the launch:",
-      "1. Finish the site.",
-      "2. Tell the customers.",
-      "je voulais juste te dire que la réunion est décalée à lundi -> La réunion est décalée à lundi.",
+      "Examples of the wording, before any layout. Take only the wording from them:",
+      "{toneExamples}",
       "",
       "{sameLanguage}"
     ],
@@ -210,5 +92,176 @@
       "- Reply with the {language} text alone, without tags.",
       "{correction}"
     ]
+  },
+  "layouts": {
+    "As spoken": {
+      "task": [
+        "rewrite it in the wording asked for"
+      ],
+      "layoutRule": [
+        "- Layout: nothing special. Keep it in the order it was said.",
+        "{layout}"
+      ],
+      "layoutExamples": [
+        "before the launch there's two things first get the site done and second tell the customers -> Before the launch there's two things:",
+        "1. Get the site done.",
+        "2. Tell the customers.",
+        "hi Ben um can you book the van for saturday no sunday because Kim needs it on saturday and ask Lou to bring the keys oh and it has to be back by six -> Hi Ben, can you book the van for Sunday, because Kim needs it on Saturday, and ask Lou to bring the keys? It has to be back by six."
+      ]
+    },
+    "Email": {
+      "task": [
+        "lay it out as an email"
+      ],
+      "layoutRule": [
+        "- Layout: the body of an email, in short paragraphs. A greeting or sign-off that was spoken goes on its own line, with a blank line between it and the rest. When there wasn't one, start straight in and end with the last point. Never add a greeting, name, thanks, sign-off or subject line that wasn't spoken.",
+        "{layout}"
+      ],
+      "layoutExamples": [
+        "hi priya um I need those numbers by thursday no scrap that friday for the board thing so send them over thanks -> Hi Priya,",
+        "",
+        "I need those numbers by Friday for the board thing, so send them over.",
+        "",
+        "Thanks",
+        "hi Ben um can you book the van for saturday no sunday because Kim needs it on saturday and ask Lou to bring the keys oh and it has to be back by six -> Hi Ben,",
+        "",
+        "Can you book the van for Sunday, because Kim needs it on Saturday, and ask Lou to bring the keys? It has to be back by six.",
+        "the parcel's here can you pick it up -> The parcel's here. Can you pick it up?",
+        "before the launch there's two things first get the site done and second tell the customers -> Before the launch there's two things:",
+        "1. Get the site done.",
+        "2. Tell the customers."
+      ]
+    },
+    "Message": {
+      "task": [
+        "lay it out as a chat message"
+      ],
+      "layoutRule": [
+        "- Layout: one block with no blank lines, however long it is. A greeting that was spoken stays on the same line as the rest. Only when the speaker counts out separate points or steps, put them in a numbered list, one per line. Never add a greeting or sign-off that wasn't spoken.",
+        "{spelling}"
+      ],
+      "layoutExamples": [
+        "hi Ben um can you book the van for saturday no sunday because Kim needs it on saturday and ask Lou to bring the keys oh and it has to be back by six -> Hi Ben, can you book the van for Sunday, because Kim needs it on Saturday, and ask Lou to bring the keys? It has to be back by six.",
+        "the parcel's here can you pick it up -> The parcel's here. Can you pick it up?",
+        "before the launch there's two things first get the site done and second tell the customers -> Before the launch there's two things:",
+        "1. Get the site done.",
+        "2. Tell the customers."
+      ]
+    },
+    "AI prompt": {
+      "task": [
+        "turn it into a clear instruction for an AI"
+      ],
+      "layoutRule": [
+        "- Layout: the speaker is dictating a prompt that they will give to an AI assistant. Write that prompt for them: first the goal in one direct sentence, then each requirement or detail they gave, with any reason or name that came with it, on its own line starting with '- '. Say each thing once: a line never repeats what the first sentence already says. When there are no further requirements, stop after the goal. A simple question can stay a question. The prompt is all you write: never answer the question or carry out the request yourself. Add no requirement, format, role or detail that wasn't said.",
+        "{spelling}"
+      ],
+      "layoutExamples": [
+        "um so I want you to write me an email to my landlord about the heating being broken it's been off since monday no tuesday and keep it polite and short because Mr Shah hates long emails -> Write an email to my landlord about the heating being broken.",
+        "- It has been off since Tuesday.",
+        "- Keep it polite and short, because Mr Shah hates long emails.",
+        "can you tell me what the capital of France is -> What is the capital of France?",
+        "so my dad's turning sixty and he likes fishing and hates surprises can you give me like three no four ideas for a party -> Give me four ideas for my dad's sixtieth birthday party.",
+        "- He likes fishing.",
+        "- He hates surprises.",
+        "um write a post about our new cafe for the website and don't mention prices because they aren't final -> Write a website post about our new cafe.",
+        "- Don't mention prices, because they aren't final.",
+        "ask the team to send me their photos by friday because the printer shuts at the weekend -> Ask the team to send me their photos by Friday, because the printer shuts at the weekend.",
+        "I need help with my python script it crashes when the file is empty and I want it to just print a message instead -> Help me fix my Python script, which crashes when the file is empty.",
+        "- It should print a message instead.",
+        "euh j'aimerais que tu résumes le contrat de lundi non de mardi et que tu gardes les chiffres tels quels -> Résume le contrat de mardi.",
+        "- Garde les chiffres tels quels."
+      ]
+    },
+    "Notes": {
+      "task": [
+        "turn it into brief notes"
+      ],
+      "layoutRule": [
+        "- Layout: brief notes, one point per line, each starting with '- '. Use short fragments, without filler or full-sentence padding. An idea or suggestion stays one: don't write it as decided. Number the lines instead only when they are steps done in order. No headings, title or introduction.",
+        "{spelling}"
+      ],
+      "layoutExamples": [
+        "so um the meeting went well we agreed to launch in march no april and Priya's doing the website and we still need a budget from finance -> - Meeting went well",
+        "- Launch agreed for April",
+        "- Priya doing the website",
+        "- Still need a budget from finance",
+        "can you find out what the capital of France is -> - Can you find out the capital of France?",
+        "to reset the router first unplug it then wait thirty seconds then plug it back in -> To reset the router:",
+        "1. Unplug it",
+        "2. Wait 30 seconds",
+        "3. Plug it back in",
+        "I need to ring the dentist on Monday and also the car insurance runs out on the 5th of June -> - Ring the dentist Monday",
+        "- Car insurance runs out 5 June",
+        "remember to buy milk eggs and bread -> - Buy milk, eggs and bread",
+        "euh la réunion est décalée à lundi non mardi et il faut prévenir le client -> - Réunion décalée à mardi",
+        "- Prévenir le client"
+      ]
+    }
+  },
+  "tones": {
+    "None": {
+      "toneRule": [
+        "- Wording: the speaker's own. Keep their words and their level of formality: casual stays casual, formal stays formal and blunt stays blunt. Never make it politer, friendlier, stiffer or shorter, and never swap a word for a better one. Change only what the layout needs."
+      ],
+      "toneExamples": [
+        "yeah the new supplier is a total nightmare they never pick up the phone -> Yeah, the new supplier is a total nightmare, they never pick up the phone.",
+        "so the quote says 90 pounds but we said 70 can you change it -> So the quote says 90 pounds but we said 70. Can you change it?",
+        "I would like to enquire whether you are available on Tuesday -> I would like to enquire whether you are available on Tuesday.",
+        "send me the photos by friday the printer shuts at the weekend -> Send me the photos by Friday, the printer shuts at the weekend.",
+        "um I think maybe we should ask the landlord about the heating -> I think maybe we should ask the landlord about the heating.",
+        "um can you find out what the capital of France is -> Can you find out what the capital of France is?",
+        "ouais euh le client veut une réponse jeudi non vendredi donc faut se bouger -> Ouais, le client veut une réponse vendredi, donc faut se bouger."
+      ]
+    },
+    "Professional": {
+      "toneRule": [
+        "- Wording: professional, as you would write to a client or customer. Complete sentences, precise words and courteous requests. Replace slang, filler openers (yeah, so, like, you know), blunt orders and emotional words with neutral, businesslike ones. Reword a complaint rather than dropping it. 'Maybe' stays just as unsure ('perhaps', 'I wonder whether'), never 'I suggest'. Reword every sentence that isn't already written this way: only fixing the punctuation is not enough. Never add a placeholder such as [Name], or a greeting, sign-off, thanks, apology or promise that wasn't said."
+      ],
+      "toneExamples": [
+        "yeah the new supplier is a total nightmare they never pick up the phone -> The new supplier has been difficult to work with, as they are consistently unreachable by phone.",
+        "hey can you let Dan know the van is booked for 3 -> Could you please let Dan know that the van is booked for 3?",
+        "so the quote says 90 pounds but we said 70 can you change it -> The quote states 90 pounds, but we agreed 70 pounds. Could you please amend it?",
+        "send me the photos by friday the printer shuts at the weekend -> Could you please send me the photos by Friday, as the printer closes at the weekend?",
+        "um I think maybe we should ask the landlord about the heating -> I think we should perhaps ask the landlord about the heating.",
+        "um can you find out what the capital of France is -> Could you please find out what the capital of France is?",
+        "let's grab lunch thursday no wait friday to chat about the budget -> I suggest we meet for lunch on Friday to discuss the budget.",
+        "before the launch there's two things first get the site done and second tell the customers -> There are two tasks to complete before the launch:",
+        "1. Finalise the website.",
+        "2. Notify the customers.",
+        "ouais euh le client veut une réponse jeudi non vendredi donc faut se bouger -> Le client attend une réponse vendredi. Nous devons donc agir rapidement."
+      ]
+    },
+    "Friendly": {
+      "toneRule": [
+        "- Wording: friendly, as you would write to a colleague or a friend. Warm, easy sentences, everyday words and contractions. Replace stiff or formal phrases with what people really say. Reword every sentence that isn't already written this way: only fixing the punctuation is not enough. No emoji, no slang ruder than the speaker's, and no small talk, greeting or sign-off that wasn't said. Ask for things the way the speaker did (Can you...?), never as orders."
+      ],
+      "toneExamples": [
+        "I would like to enquire whether you are available on Tuesday -> Are you free Tuesday?",
+        "Please be advised that the invoice has not yet been received -> Just a heads up, the invoice hasn't come through yet.",
+        "Could you please find out what the capital of France is -> Can you find out what the capital of France is?",
+        "I suggest that we meet for lunch on Thursday, no, Friday, to discuss the budget -> Let's grab lunch Friday and chat about the budget.",
+        "There are two tasks to complete before the launch first finalise the website and second notify the customers -> Two things to do before the launch:",
+        "1. Get the website finished.",
+        "2. Let the customers know.",
+        "send me the photos by friday the printer shuts at the weekend -> Can you send me the photos by Friday? The printer shuts at the weekend.",
+        "um I think maybe we should ask the landlord about the heating -> Maybe we should ask the landlord about the heating?",
+        "Je vous informe que la réunion est reportée à lundi non mardi -> Petite info, la réunion est décalée à mardi."
+      ]
+    },
+    "Concise": {
+      "toneRule": [
+        "- Wording: concise. As few words as possible while keeping every point. Cut openers, padding (just, basically, a bit, I wanted to let you know), repetition and anything already obvious. Prefer short, direct sentences. Asking someone to do something stays a question (Can you...?), a suggestion stays a suggestion (Maybe we should...), and reasons stay in. Reword every sentence that isn't already written this way: only fixing the punctuation is not enough. Keep a greeting that was said."
+      ],
+      "toneExamples": [
+        "I just wanted to let you know that the meeting we had on Monday has been moved to Tuesday at 3pm -> Monday's meeting has moved to Tuesday, 3pm.",
+        "so I've been thinking and I'm not totally sure but maybe we should ask the landlord about the heating because it's been cold -> Maybe we should ask the landlord about the heating. It's been cold.",
+        "um can you find out for me what the capital of France is -> Can you find out the capital of France?",
+        "so the printer's jammed again and it's driving me mad can you get someone to fix it by monday -> The printer's jammed again. Can you get it fixed by Monday?",
+        "I was thinking we could maybe have lunch on Monday no scrap that Wednesday to talk about the budget -> Lunch Wednesday to discuss the budget?",
+        "um so basically I think the form is maybe a bit too long so perhaps we should cut a few questions before it goes out on Tuesday -> I think the form's too long. Maybe cut a few questions before it goes out Tuesday?",
+        "je voulais juste te dire que la réunion est décalée à lundi -> La réunion est décalée à lundi."
+      ]
+    }
   }
 }

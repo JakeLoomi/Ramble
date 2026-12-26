@@ -14,14 +14,11 @@ struct SettingsPage: View {
 
     @ViewBuilder private var rows: some View {
         Row(T("App language"), T("For this window only. Dictation and Translate stay as they are"), first: true) { Dropdown.appLanguages(dictation) }
-        shortcut("Ramble", T("Turns messy thoughts into something structured"), "dictate", dictation.dictate)
-        shortcut("Word for word", T("Types exactly what you say, minus the ums"), "exact", dictation.exact)
-        shortcut("Translate", T("Types what you say in {0}", into), "translate", dictation.translate)
+        // A key another app has taken shows here too.
+        Row(T("Shortcuts"), dictation.shortcutNotes.values.first ?? T("The keys for dictating, switching and cancelling")) {
+            TextButton(text: T("Change")) { place.shortcuts = true }.accessibilityLabel(T("Change shortcuts"))
+        }
         Row(T("Translate into"), T("The language Translate writes in")) { Dropdown.languages(dictation) }
-        // These two are only taken while listening, and can't be changed.
-        Row(T("Next style"), T("Changes the style or language while you talk")) { Keycaps(shortcut: .tab) }
-        Row(T("Cancel"), T("Throws away what you're saying")) { Keycaps(shortcut: .escape) }
-        shortcut("Open Ramble", T("Brings this window up from anywhere"), "open", dictation.open)
         Row(T("Allow microphone"), blocked ? T("macOS is blocking it. Turn on to open the setting") : T("Only listens while you dictate")) {
             // Only macOS can turn it off again, so that opens its settings too.
             Switch(name: T("Allow microphone"), on: Binding(get: { dictation.microphone == .authorized }, set: { _ in Task { await dictation.allowMicrophone() } }))
@@ -53,6 +50,39 @@ struct SettingsPage: View {
     }
 
     private var blocked: Bool { dictation.microphone == .denied || dictation.microphone == .restricted }
+}
+
+/// Every shortcut, opened from Settings.
+struct ShortcutsPage: View {
+    let dictation: Dictation, place: Place
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 12) {
+                Text(T("Shortcuts")).title()
+                Spacer(minLength: 0)
+                TextButton(text: T("Back")) { place.shortcuts = false }
+            }
+            ScrollView { VStack(spacing: 0) { rows }.card() }
+        }
+    }
+
+    @ViewBuilder private var rows: some View {
+        shortcut("Ramble", T("Turns messy thoughts into something structured"), "dictate", dictation.dictate, first: true)
+        shortcut("Word for word", T("Types exactly what you say, minus the ums"), "exact", dictation.exact)
+        shortcut("Translate", T("Types what you say in {0}", into), "translate", dictation.translate)
+        // These are only taken while listening, and can't be changed.
+        Row(T("Next style"), T("Changes the style or language while you talk")) { Keycaps(shortcut: .tab) }
+        Row(T("Next tone"), T("Changes the tone while you talk")) { Keycaps(shortcut: .shiftTab) }
+        Row(T("Cancel"), T("Throws away what you're saying")) { Keycaps(shortcut: .escape) }
+        shortcut("Open Ramble", T("Brings this window up from anywhere"), "open", dictation.open)
+        Row(T("Show shortcuts while recording"), T("A small reminder under the bar")) {
+            Switch(name: T("Show shortcuts while recording"), on: Binding(get: { dictation.showHints }, set: { dictation.setShowHints($0) }))
+        }
+        Row(T("Show style and tone while recording"), T("When hidden, changing one shows them for that recording")) {
+            Switch(name: T("Show style and tone while recording"), on: Binding(get: { dictation.labels.always }, set: { dictation.setShowLabels($0) }))
+        }
+    }
 
     /// Spanish, French and Portuguese write language names in lower case mid-sentence.
     private var into: String {
@@ -60,8 +90,8 @@ struct SettingsPage: View {
         return ["en", "de"].contains(dictation.appLanguage) ? name : name.lowercased(with: L.locale)
     }
 
-    private func shortcut(_ title: String, _ detail: String, _ name: String, _ keys: Shortcut) -> some View {
-        Row(T(title), dictation.shortcutNotes[name] ?? detail) { ShortcutButton(dictation: dictation, title: title, name: name, shortcut: keys) }
+    private func shortcut(_ title: String, _ detail: String, _ name: String, _ keys: Shortcut, first: Bool = false) -> some View {
+        Row(T(title), dictation.shortcutNotes[name] ?? detail, first: first) { ShortcutButton(dictation: dictation, title: title, name: name, shortcut: keys) }
     }
 }
 

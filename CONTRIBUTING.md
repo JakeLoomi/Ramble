@@ -14,9 +14,9 @@ For anything large, open an issue first so we can agree on it.
 
 The Windows app is `Ramble.cs` and `Ramble.xaml`. The Mac app is in [`mac`](mac/README.md). Both read these files from `shared`, so a change there reaches both:
 
-- `prompts.json`: what the language model is told, for each style and Translate
+- `prompts.json`: what the language model is told, for each layout, each tone and Translate
 - `rules.json`: the clean-up rules used when the model can't be reached. They must work in both .NET and Apple's regular expressions
-- `app.json`: styles, languages, models, limits and colours
+- `app.json`: styles, tones, languages, models, limits and colours
 - `languages.json`: the app's own words (the Mac app is English only for now)
 - `examples.json`: what the clean-up rules should do, tested on both
 

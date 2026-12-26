@@ -77,12 +77,12 @@ public struct Recordings: Sendable {
         public var text: String
         /// Why it couldn't be translated. The text is then what was said: keep it, never insert it.
         public var untranslated: String?
-        /// Why it missed its style, if it did.
+        /// Why it missed its style or tone, if it did.
         public var styleless: String?
     }
 
     /// Recording to clean text, or nil if nothing was said. The recording is only deleted once we have its words.
-    public func write(_ file: URL, using groq: Groq, style: String = "As spoken", language: String = "English", words: [String] = [], usage: Usage? = nil) async throws -> Written? {
+    public func write(_ file: URL, using groq: Groq, style: String = "As spoken", tone: String = "None", language: String = "English", words: [String] = [], usage: Usage? = nil) async throws -> Written? {
         let saved = try Data(contentsOf: file)
         guard let sound = Sound(wav: saved), !sound.isSilent else { delete(file); return nil }
         let heard = try await groq.transcribe(sound.wav, words: words)
@@ -98,9 +98,9 @@ public struct Recordings: Sendable {
         } else if how == .ramble && Editing.wordCount(heard.text) > 2 {
             var why = ""
             // Limit reached or no answer: the rules below still tidy it.
-            do { text = try await groq.edit(heard.text, words: words, style: style, spoken: heard.language) }
+            do { text = try await groq.edit(heard.text, words: words, style: style, tone: tone, spoken: heard.language) }
             catch { why = Groq.friendly(error) + ". " }
-            if text == nil && style != Choices.styles[0] { styleless = why + T("Typed without your style") }
+            if text == nil && !Editing.plain(style: style, tone: tone) { styleless = why + T("Typed without your style or tone") }
         }
         let clean = text ?? Cleaner.clean(heard.text, language: heard.language, exact: how == .exact)
         if clean.isEmpty { return nil }

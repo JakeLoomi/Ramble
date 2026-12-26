@@ -22,11 +22,15 @@ public enum Shared {
         public struct Language: Decodable, Sendable { public let code: String, name: String, culture: String }
         public struct Limits: Decodable, Sendable { let requestsADay: Int, minutesADay: Int, minutesAnHour: Int, shortestSeconds: Double }
 
-        public let styles: [Style], languages: [String], appLanguages: [Language], models: Models, groqLimits: Limits, americanSpelling: [String]
+        public let styles: [Style], tones: [Style], languages: [String], appLanguages: [Language], models: Models, groqLimits: Limits, americanSpelling: [String]
         public let recording: Recording, colours: [String: String]
     }
 
-    struct Prompts: Decodable, Sendable { let pieces: [String: [String]], prompts: [String: [String]] }
+    struct Prompts: Decodable, Sendable {
+        let pieces: [String: [String]], prompts: [String: [String]]
+        /// The two halves of every prompt but the plain one, each by the name of its style or tone.
+        let layouts: [String: [String: [String]]], tones: [String: [String: [String]]]
+    }
 
     struct Rules: Decodable, Sendable {
         let sorry: String, fillers: String, stutter: String, scrap: String, swap: String
