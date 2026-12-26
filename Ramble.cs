@@ -1663,29 +1663,11 @@ class HintLine : Window
         Height = 24; // all the room between the pill and the taskbar
         Foreground = Brushes.White;
         FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI");
+        // With no box, a soft shadow lifts the keys and words off whatever is behind.
+        line.Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 4, ShadowDepth = 0, Color = Colors.Black };
         // Long shortcuts shrink to fit.
         Content = new Viewbox { Child = line, StretchDirection = StretchDirection.DownOnly, Margin = new Thickness(0, 3, 0, 1) };
         Pill.KeepFocusAway(this, true);
-    }
-
-    // The copy that makes the shadow, which a screen reader should not read twice.
-    class Copy : TextBlock { protected override System.Windows.Automation.Peers.AutomationPeer OnCreateAutomationPeer() { return null; } }
-
-    static T Styled<T>(string words) where T : TextBlock, new()
-    {
-        return new T { Text = words, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 0, 4, 1), VerticalAlignment = VerticalAlignment.Center };
-    }
-
-    // One shadow is too faint to read on white, so each darkens the last. They soften the letters, so those are drawn again on top.
-    static Grid Shadowed(string words)
-    {
-        UIElement shadow = Styled<Copy>(words);
-        foreach (double blur in new[] { 2.0, 3, 4, 5 })
-            shadow = new Border { Child = shadow, Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = blur, ShadowDepth = 0, Color = Colors.Black } };
-        var both = new Grid();
-        both.Children.Add(shadow);
-        both.Children.Add(Styled<TextBlock>(words));
-        return both;
     }
 
     // Nothing shows when there is nothing to say.
@@ -1703,7 +1685,7 @@ class HintLine : Window
                 line.Children.Add(cap);
                 before = 0;
             }
-            line.Children.Add(Shadowed(hint.Does));
+            line.Children.Add(new TextBlock { Text = hint.Does, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 0, 4, 1), VerticalAlignment = VerticalAlignment.Center });
         }
         AutomationProperties.SetName(this, string.Join(", ", hints));
         if (hints.Count == 0) { Hide(); return; }
@@ -1719,7 +1701,7 @@ class HintLine : Window
     }
 }
 
-// A shortcut and what it does, as in "Shift + Tab next tone".
+// A shortcut and what it does, as in "Shift + Tab tone".
 class Hint
 {
     public int[] Keys;
@@ -2049,8 +2031,8 @@ class App
     {
         var hints = new List<Hint>();
         if (!Settings.ShowHints) return hints;
-        hints.Add(new Hint { Keys = keys.NextKeys, Does = translating ? L.T("next language") : L.T("next style") });
-        if (!translating) hints.Add(new Hint { Keys = keys.ToneKeys, Does = L.T("next tone") });
+        hints.Add(new Hint { Keys = keys.NextKeys, Does = translating ? L.T("language") : L.T("style") });
+        if (!translating) hints.Add(new Hint { Keys = keys.ToneKeys, Does = L.T("tone") });
         return hints;
     }
 
@@ -3070,7 +3052,7 @@ static class Tests
         Settings.LoadShortcuts(k);
         Check("old shortcut files still load", k.Shortcut[0] == F9 && k.CancelKeys[0] == Esc && k.OpenKeys.Length == 3 && k.ExactKeys.SequenceEqual(new[] { Alt, Win })
             && k.TranslateKeys.SequenceEqual(new[] { Ctrl, Alt, 0x54 }) && k.NextKeys.SequenceEqual(new[] { Tab }) && k.ToneKeys.SequenceEqual(new[] { Shift, Tab }));
-        Check("the line under the pill names your keys", string.Join(", ", App.Hints(k, false)) == "Tab next style, Shift + Tab next tone" && string.Join(", ", App.Hints(k, true)) == "Tab next language");
+        Check("the line under the pill names your keys", string.Join(", ", App.Hints(k, false)) == "Tab style, Shift + Tab tone" && string.Join(", ", App.Hints(k, true)) == "Tab language");
         k.NextKeys = new[] { F9 + 2 };
         k.ToneKeys = new[] { F9 + 3 };
         k.CancelKeys = new[] { D };
@@ -3080,7 +3062,7 @@ static class Tests
         k = make(new[] { Ctrl, Win });
         Settings.LoadShortcuts(k);
         Check("shortcuts are remembered", k.Shortcut[0] == F9 && k.CancelKeys[0] == D && k.ExactKeys[0] == RAlt && k.TranslateKeys[0] == F9 + 1 && k.NextKeys[0] == F9 + 2 && k.ToneKeys[0] == F9 + 3);
-        Check("and named under the pill", string.Join(", ", App.Hints(k, false)) == "F11 next style, F12 next tone");
+        Check("and named under the pill", string.Join(", ", App.Hints(k, false)) == "F11 style, F12 tone");
         Settings.ShowHints = false;
         Check("the line can be switched off", App.Hints(k, false).Count == 0 && App.Hints(k, true).Count == 0);
         Settings.ShowHints = true;

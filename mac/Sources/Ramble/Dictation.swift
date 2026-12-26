@@ -302,10 +302,10 @@ import RambleCore
         guard session.mode == .listening, writing != .exact else { return }
         if writing == .translate {
             bar.offer([BarState.Choice(id: .language, heading: T("Translate into"), value: language, few: recent, all: sortedLanguages)],
-                      hints: showHints ? [BarState.Hint(keys: .tab, does: T("next language"))] : [])
+                      hints: showHints ? [BarState.Hint(keys: .tab, does: T("language"))] : [])
         } else {
-            var hints = [BarState.Hint(keys: .tab, does: T("next style"))]
-            if shiftTab != nil { hints.append(BarState.Hint(keys: .shiftTab, does: T("next tone"))) }
+            var hints = [BarState.Hint(keys: .tab, does: T("style"))]
+            if shiftTab != nil { hints.append(BarState.Hint(keys: .shiftTab, does: T("tone"))) }
             bar.offer(labels.shown ? [
                 BarState.Choice(id: .style, heading: T("Write for"), value: style, few: Choices.styles),
                 BarState.Choice(id: .tone, heading: T("Tone"), value: tone, few: Choices.tones),

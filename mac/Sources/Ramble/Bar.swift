@@ -173,18 +173,18 @@ struct BarView: View {
         .foregroundStyle(.white)
     }
 
-    /// No box, so the words need a few shadows to read on white too.
+    /// With no box, a soft shadow lifts the keys and words off whatever is behind.
     private var hintLine: some View {
         HStack(spacing: 12) {
             ForEach(Array(state.hints.enumerated()), id: \.offset) { _, hint in
                 HStack(spacing: 5) {
                     Keycaps(shortcut: hint.keys, small: true)
                     Text(hint.does).font(.system(size: 11, weight: .semibold)).lineLimit(1).fixedSize()
-                        .shadow(color: .black, radius: 1).shadow(color: .black, radius: 1.5).shadow(color: .black, radius: 2)
                 }
             }
         }
         .frame(height: 16)
+        .shadow(color: .black, radius: 2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(state.hints.map { "\($0.keys.spokenName) \($0.does)" }.joined(separator: ", "))
     }
