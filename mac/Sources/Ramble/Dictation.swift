@@ -28,6 +28,10 @@ import RambleCore
     var appLanguage = "en"
     var openAtLogin = false
     var loginNote: String?
+    /// Whether to ask GitHub for a newer version, and what it last said.
+    var checkUpdates = true
+    var updates = Updates()
+    @ObservationIgnored var checking = false
 
     // ---- shortcuts
     var dictate = Shortcut.dictate

@@ -96,6 +96,7 @@ Ramble's figure is our estimate: 200 recordings a day of about 30 words each. Yo
 - Ramble only listens while you dictate.
 - Your audio, its text and your dictionary words go to [Groq](https://console.groq.com/docs/your-data), and nowhere else.
 - Your key and history stay on your computer, encrypted. Settings, usage counts and your dictionary are plain text.
+- Once a day, Ramble asks GitHub for the newest version number, with no key or identifier. Turn off **Check for updates** in Settings to stop it.
 - Recordings are deleted once transcribed. If one fails, it's kept unencrypted so you can recover it from the tray or menu bar icon.
 
 ## Build

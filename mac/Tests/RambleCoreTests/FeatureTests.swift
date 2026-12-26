@@ -146,3 +146,44 @@ private func scratch() -> URL { FileManager.default.temporaryDirectory.appending
         #expect(keys.isDisjoint(with: shared["es"]!.keys))
     }
 }
+
+@Suite struct UpdateTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private func seen(_ tag: String) -> Updates { Updates(next: now, latest: tag) }
+
+    @Test func comparesVersionsAsNumbers() {
+        #expect(seen("v1.10.0").ready(on: true, current: "1.9.0") == "1.10.0")
+        #expect(seen("v2.0.0").ready(on: true, current: "1.99.99") == "2.0.0")
+        #expect(seen("v1.9.0").ready(on: true, current: "1.10.0") == nil)
+    }
+    @Test func theNoticeGoesOnceUpdatedOrSwitchedOff() {
+        #expect(seen("v1.8.0").ready(on: true, current: "1.7.0") == "1.8.0")
+        #expect(seen("v1.8.0").ready(on: true, current: "1.8.0") == nil)
+        #expect(seen("v1.8.0").ready(on: false, current: "1.7.0") == nil)
+        #expect(seen("v1.8.0").ready(on: true, current: nil) == nil)
+    }
+    @Test func onlyVAndThreeNumbersIsAVersion() {
+        for tag in ["", "1.8.0", "V1.8.0", "v1.8", "v1.8.0.1", "v1.8.0-beta", "v1.8.0\n", " v1.8.0", "v1..0", "v1.8.9999999999", "v\u{0661}.8.0"] {
+            #expect(Updates.number(tag) == nil, "\(tag)")
+        }
+    }
+    @Test func asksOnceADayAndNeverWhenOff() {
+        #expect(Updates().due(on: true, now: now))
+        #expect(!Updates().due(on: false, now: now))
+        #expect(seen("v1.8.0").due(on: true, now: now))
+        #expect(!seen("v1.8.0").due(on: true, now: now.addingTimeInterval(-60)))
+        #expect(seen("v1.8.0").due(on: true, now: now.addingTimeInterval(-2 * 86_400))) // the clock went back
+    }
+    @Test func aFailureKeepsWhatWasKnownAndWaitsAnHour() {
+        let good = seen("v1.8.0").after(Data(#"{"tag_name":"v1.9.0","html_url":"https://example.com"}"#.utf8), now: now)
+        #expect(good.latest == "v1.9.0" && good.next == now.addingTimeInterval(86_400))
+        for answer in [nil, "", "<html>", "[]", "null", "{", #"{"message":"rate limit"}"#, #"{"tag_name":5}"#, #"{"tag_name":"v9"}"#] as [String?] {
+            let after = seen("v1.8.0").after(answer.map { Data($0.utf8) }, now: now)
+            #expect(after.latest == "v1.8.0" && after.next == now.addingTimeInterval(3_600), "\(answer ?? "nothing")")
+        }
+    }
+    @Test func forgetsDamagedSavedData() {
+        #expect(Updates(next: "soon", latest: 5) == Updates())
+        #expect(Updates(next: nil, latest: "http://example.com") == Updates())
+    }
+}

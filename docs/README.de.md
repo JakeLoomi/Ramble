@@ -83,6 +83,7 @@ Die Zahl für Ramble ist unsere Schätzung: 200 Aufnahmen am Tag mit je etwa 30 
 - Ramble hört nur zu, während du diktierst.
 - Deine Aufnahme, der Text daraus und die Wörter aus deinem Wörterbuch gehen an [Groq](https://console.groq.com/docs/your-data) und sonst nirgendwohin.
 - Dein Schlüssel und dein Verlauf bleiben verschlüsselt auf deinem Computer. Einstellungen, Nutzungszähler und Wörterbuch sind Klartext.
+- Einmal am Tag fragt Ramble bei GitHub nach der neuesten Versionsnummer, ohne Schlüssel oder Kennung. Abschalten kannst du das in den Einstellungen unter **Nach Updates suchen**.
 - Aufnahmen werden nach dem Transkribieren gelöscht. Schlägt eine fehl, bleibt sie unverschlüsselt erhalten, damit du sie über das Symbol neben der Uhr retten kannst.
 
 ## Bauen
